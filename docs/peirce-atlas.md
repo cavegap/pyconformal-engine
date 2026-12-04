@@ -2,7 +2,7 @@
 
 Open [the offline atlas](../examples/peirce-atlas.html). It combines
 the [graticule](peirce-global.md), [mosaic and scale](peirce-mosaic.md)
-and [joined tiles](../examples/peirce_tessellation.png) in one canvas.
+and [joined tiles](../examples/assets/images/peirce_tessellation.png) in one canvas.
 Switching views preserves longitude, latitude and P. Graticule, crater
 markers and poles can be shown independently.
 
@@ -30,11 +30,7 @@ degrees; formulas in the page use radians.
 
 ## Offline assets and validation
 
-Keep `sc-square.js`, `peirce-map.js`, `plot-panel.js`,
-`peirce-atlas-data.js`, `peirce-scale-tile.png` and
-`lunar-thesis-tile.jpg` beside the page. The latter is the undecorated
-global tile, reused from the lunar tracing demo; the atlas itself does
-not use the archival tracing's approximate registration.
+Keep the complete examples folder, including assets/js/ and assets/images/. The shared lunar tile is undecorated and reused from the tracing demonstration; the atlas does not use the archival tracing's approximate registration.
 
 Generate graticule data and the scale tile with
 `python examples/peirce_atlas.py`. Regenerate the shared mosaic tile with

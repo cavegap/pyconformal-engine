@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path');
-require('../../../examples/riemann-torus-math.js');
+require('../../../examples/assets/js/riemann-torus-math.js');
 const T=globalThis.RiemannTorus,ref=JSON.parse(fs.readFileSync(path.join(__dirname,'references.json'),'utf8'));
 const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 let sphereError=0,valueError=0,periodError=0,pairError=0,derivativeError=0;

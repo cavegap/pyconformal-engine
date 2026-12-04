@@ -72,5 +72,6 @@
   "At the origin, the derivative vanishes. A ray at direction θ maps to a ray at 2θ, so the opening doubles.": "En el origen se anula la derivada. Un rayo con dirección θ va a uno con dirección 2θ: la apertura se duplica.",
   "Here the derivative 2z rotates and scales both tangent directions by the same amount, preserving their angle. Ray lengths are illustrative.": "Aquí la derivada 2z gira y escala ambas tangentes por igual, conservando su ángulo. Las longitudes de los rayos son ilustrativas.",
   "'W'": "'O'",
-  "\"W\"": "\"O\""
+  "\"W\"": "\"O\"",
+  "Keep the complete examples folder, including its assets subfolders.": "Conserva la carpeta examples completa, incluidas sus subcarpetas assets."
 }

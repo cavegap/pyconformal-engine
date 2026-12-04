@@ -106,7 +106,9 @@ def run_checks() -> list[Checkpoint]:
     lon, lat = peirce_quincuncial_inverse(np.array([1 + 0.4j, 1 - 0.4j]))
     record("E9", "paired cut copies", [lon[0] - lon[1], lat[0] - lat[1]], [0, 0])
     archive = json.loads(
-        Path(__file__).with_name("lunar-thesis-outlines.json").read_text(encoding="utf-8")
+        (Path(__file__).parent / "assets/data/lunar-thesis-outlines.json").read_text(
+            encoding="utf-8"
+        )
     )
     record("E10", "archived contour count", len(archive["paths"]), 21, 0)
     record(

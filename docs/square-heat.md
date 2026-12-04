@@ -55,7 +55,7 @@ print(square_heat_temperature(0j))  # 100 °C
 print(square_heat_temperature(1j, cold=0, hot=1))  # 0.5
 ```
 
-Run `python -m pytest tests/test_square_heat.py` and
+Run `python -m pytest tests/sc/test_square_heat.py` and
 `python examples/reader_checks.py --exercise E6`. Tests cover corner
 and center values, temperature-unit changes, invalid inputs and the
 harmonic mean-value property on independently sampled circles inside

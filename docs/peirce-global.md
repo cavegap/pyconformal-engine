@@ -7,7 +7,7 @@ cuts. Both halves of each outer edge represent the same southern meridian.
 [Peirce, 1879](https://www.jstor.org/stable/10.2307/2369491) ·
 [PROJ square convention](https://proj.org/en/stable/operations/projections/peirce_q.html)
 
-![Global lunar graticule with a green northern diamond, four southern triangles, four craters and pole labels](../examples/peirce_global.png)
+![Global lunar graticule with a green northern diamond, four southern triangles, four craters and pole labels](../examples/assets/images/peirce_global.png)
 
 Crater markers are catalog centers on the spherical graticule.
 [Copernicus](https://planetarynames.wr.usgs.gov/Feature/1296) ·
@@ -55,7 +55,7 @@ into this square and measures local scale relative to the spherical surface.
 
 ## Joining the pieces
 
-![Mercator, a complete Peirce lunar tile and a repeating array](../examples/peirce_tessellation.png)
+![Mercator, a complete Peirce lunar tile and a repeating array](../examples/assets/images/peirce_tessellation.png)
 
 Run `python examples/peirce_tessellation.py` to reproduce the comparison.
 Mercator is shown between 80° S and 80° N and excludes the poles. The

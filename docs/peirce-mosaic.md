@@ -6,11 +6,11 @@ Copernicus, Jackson, Tycho and Tsiolkovskiy. White crosses identify
 the poles. The four occurrences of **S** represent the same south pole.
 [Global graticule and cut conventions](peirce-global.md)
 
-![LROC lunar mosaic in Peirce's square, with four crater markers and a local linear-scale panel](../examples/peirce_mosaic.png)
+![LROC lunar mosaic in Peirce's square, with four crater markers and a local linear-scale panel](../examples/assets/images/peirce_mosaic.png)
 
 ## Image and registration
 
-The supplied `examples/lunar-global-wac.jpg` is an 1800 by 900
+The supplied `examples/assets/images/lunar-global-wac.jpg` is an 1800 by 900
 grayscale equirectangular image requested from ASU's LROC WMS, layer
 `luna_wac_global`. Its extent is [−180°, 180°] east-positive longitude
 and [−90°, 90°] latitude. The WMS label `EPSG:4326` specifies the
@@ -27,7 +27,7 @@ global visualization. [Speyerer et al., 2011](https://www.lpi.usra.edu/meetings/
 This is the imagery-and-scale companion to the [global graticule](peirce-global.md),
 not a different projection. The north pole occupies the central diamond's
 center. The four corners show the same south pole in four boundary
-copies. The [Mercator and repeated-tile comparison](../examples/peirce_tessellation.png)
+copies. The [Mercator and repeated-tile comparison](../examples/assets/images/peirce_tessellation.png)
 places both views in one sequence. The [gallery](../examples/index.html)
 links that sequence to the hemisphere prototype and the thesis tracing.
 
@@ -61,7 +61,7 @@ and the scale against numerical derivatives. The figure uses the
 
 ```bash
 python examples/peirce_mosaic.py
-python -m pytest tests/test_peirce_mosaic.py
+python -m pytest tests/cartography/test_peirce_mosaic.py
 ```
 
 ```python

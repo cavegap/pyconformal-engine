@@ -131,7 +131,7 @@ Do not treat a partially inserted dielectric sample as a uniform medium.
 ## E8. What does local scale measure?
 
 **Thesis:** §4.2, Fig. 4.5, p. 57.
-**Tools:** [Lunar crop](../examples/lunar_mercator.png),
+**Tools:** [Lunar crop](../examples/assets/images/lunar_mercator.png),
 [tracing](../examples/lunar-thesis-interactive.html). **Level:** intermediate.
 
 For f(z) = z³, calculate the local length and area factors at z = 1+i.

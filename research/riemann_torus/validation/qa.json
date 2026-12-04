@@ -2,7 +2,7 @@
   "date": "2026-11-20",
   "base_commit_observed_at_completion": "8893f2b",
   "site_build": {"pages": 92, "verified_local_links_and_fragments": 2162},
-  "pytest": {"passed": 31, "files": ["tests/test_build_pages.py", "tests/test_site_policy.py", "tests/test_site_languages.py"]},
+  "pytest": {"passed": 31, "files": ["tests/site/test_build_pages.py", "tests/site/test_site_policy.py", "tests/site/test_site_languages.py"]},
   "browser": {
     "engine": "Microsoft Edge headless",
     "languages": ["es", "en"],

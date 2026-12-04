@@ -12,7 +12,7 @@ from pyconformal.cartography import peirce_quincuncial_inverse
 def main() -> None:
     """Render geographic context and alternating half-turn copies of a tile."""
     here = Path(__file__).resolve().parent
-    mosaic = np.asarray(plt.imread(here / "lunar-global-wac.jpg"), dtype=np.float64)
+    mosaic = np.asarray(plt.imread(here / "assets/images/lunar-global-wac.jpg"), dtype=np.float64)
     count = 600
     axis = -1 + 2 * (np.arange(count) + 0.5) / count
     lon, lat = peirce_quincuncial_inverse(axis[None, :] + 1j * axis[:, None])
@@ -79,7 +79,7 @@ def main() -> None:
         color="#254653",
         linespacing=1.7,
     )
-    fig.savefig(here / "peirce_tessellation.png", dpi=180)
+    fig.savefig(here / "assets/images/peirce_tessellation.png", dpi=180)
     plt.close(fig)
 
 

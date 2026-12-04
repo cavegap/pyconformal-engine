@@ -1,180 +1,99 @@
-# PyConformal Engine
+# PyConformal
 
-[![CI](https://github.com/cavegap/pyconformal-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/cavegap/pyconformal-engine/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+Explore complex analysis, ideal field models and map distortion through interactive experiments and reproducible Python calculations.
 
-**Conformal mapping in Python for complex analysis courses.** PyConformal turns
-a 2015 Universidad del Tolima thesis on conformal mappings, originally
-implemented in Maple 17, into runnable examples and mathematical tests.
+[Open the public laboratory](https://cavegap.github.io/pyconformal-engine/) · [Browse the experiments](https://cavegap.github.io/pyconformal-engine/examples/index.html) · [Read the documentation](docs/README.md)
 
-[Explore the public gallery](https://cavegap.github.io/pyconformal-engine/) ·
-[Thesis companion](docs/thesis-guide.md) ·
-[Research preview v0.1.0a1](docs/releases/v0.1.0a1.md)
+[![A mapped complex grid, a square temperature field and a Peirce graticule show shapes, fields and maps.](examples/assets/images/readme-overview.png)](https://cavegap.github.io/pyconformal-engine/examples/index.html)
 
-Start with one route: **learn conformality**, **explore boundary problems
-and electronics**, or **map the Moon**. The public gallery links each
-route to interactive examples, explanations and reader exercises.
+Three views of the mathematics you can explore: the square map, an ideal steady-temperature model and a global projection. These reproducible plots introduce the topics; the interactive laboratory supplies the controls and explanations.
 
-The [notation guide](docs/notation.md) defines domains, normalizations
-and units. The public site renders equations as native MathML without
-a remote typesetter. See [site security](docs/site-security.md) for
-publication controls and hosting limits, and [SECURITY.md](SECURITY.md)
-for private vulnerability reporting.
+## Choose a question
 
-![Four plots show a labeled right triangle before and after rotation, reflection, and dilation](examples/group_p.png)
+| Explore | Start here |
+| --- | --- |
+| Angles, orientation and local derivatives | [Group P](https://cavegap.github.io/pyconformal-engine/examples/group-p.html) · [Curves and tangents](https://cavegap.github.io/pyconformal-engine/examples/conformal-angle.html) |
+| Coordinate changes and inverses | [Three-point Möbius laboratory](https://cavegap.github.io/pyconformal-engine/examples/mobius-lab.html) |
+| Ideal fields and electronics | [Steady heat](https://cavegap.github.io/pyconformal-engine/examples/schwarz-christoffel-heat.html) · [Sensor sensitivity](https://cavegap.github.io/pyconformal-engine/examples/sensor-sensitivity.html) |
+| Lunar maps and distortion | [Peirce atlas](https://cavegap.github.io/pyconformal-engine/examples/peirce-atlas.html) |
+| Periods and paired points | [Square, torus and Riemann sphere](https://cavegap.github.io/pyconformal-engine/examples/riemann-torus.html) |
 
-All four panels use the same scale. The original vertices are
-`O=(0,0)`, `A=(0.85,0)`, and `B=(0,0.55)`. The square at `O`
-marks the right angle. Follow `O`, `A`, and `B` in order to see how
-reflection across the dashed real axis reverses orientation. Dilation
-multiplies all side lengths by 1.5.
+The fifteen interactive cases support case links, A/B comparison and figure, CSV and study-report exports. Technical notes state conventions, model limits and reference checks.
 
-[Explore the Group P notebook (Spanish)](notebooks/01_grupo_P.ipynb) ·
-[Reproduce the figure](examples/README.md) ·
-[Share classroom feedback](https://github.com/cavegap/pyconformal-engine/issues/new)
+## Web laboratory and Python library
 
-### Interactive examples
+PyConformal is the interactive website. PyConformal Engine is the Python library in this repository. Explore a question in the browser, then use the implemented Python APIs, figure generators and reference checks to reproduce or extend its calculations.
 
-The [thesis companion](docs/thesis-guide.md) pairs passages and figures
-with runnable examples. Work through [ten reader exercises](docs/exercises.md),
-compare [worked checkpoints](docs/exercise-solutions.md), and run
-`python examples/reader_checks.py` after installation. The
-[reproduction guide](docs/reproducibility.md) documents assets and commands;
-[future-work questions](docs/future-work.md) give validation criteria for
-extensions. Completed local changes are recorded in the
-[development log](docs/development-log.md).
+## Run the Python code
 
-Open the [visual gallery](examples/index.html) for the complete sequence.
-The new [Group P explorer](examples/group-p.html) lets you drag O, A and B
-and compare the same angle under rotation, reflection and dilation.
-Figure presets connect to the thesis matrix diagrams. Continue to the
-[curves and tangent vectors](examples/conformal-angle.html) of Figure 3.2.
-The [logarithmic object example](examples/object-reveal.html) recovers a
-house from an inverse-designed exponential deformation.
-
-Download [The square map](examples/square-map.html) and open it in a browser.
-Drag a point across the Universidad del Tolima outline to see how
-`w = z²` changes scale and preserves angles away from the origin. The demo
-runs offline and includes keyboard-accessible controls.
-
-In [From disk to half-plane](examples/disk-to-halfplane.html), follow a point
-through the Cayley map. The unit circle maps to the real axis, and the pole
-at `z = -1` maps to infinity. Download and open the HTML file to explore it.
-
-In [The exponential map](examples/exponential-map.html), see how horizontal
-and vertical lines become rays and circles. Compare source points at
-−180° and +180° to explore the period.
-
-### Schwarz–Christoffel square
-
-Open [From half-plane to square](examples/schwarz-christoffel-square.html)
-from the complete checkout, keeping `sc-square.js` beside the page.
-Move a point across the half-plane or select a prevertex to
-see its corresponding corner. The [technical notes](docs/schwarz-christoffel-square.md)
-document the normalization, mapped grid, and numerical validation.
-The [second SC example](examples/schwarz-christoffel-heat.html) transports
-a steady heat-conduction problem with varying temperatures on all four edges.
-
-### Coplanar waveguide
-
-Open the [50 Ω CPW example](examples/coplanar-waveguide.html) in a browser
-to size the gap and visualize the field in the idealized cross-section.
-See the [model and verification](docs/coplanar-waveguide.md).
-
-### Coplanar capacitive sensor
-
-Open the [sensor example](examples/coplanar-sensor.html) to visualize
-how electrode spacing affects coupling capacitance. See the
-[boundary-element comparison](docs/coplanar-sensor.md).
-
-## Project status
-
-**Pre-alpha.** The Chapter 1 implementation covers rotations, reflections,
-dilations, their compositions and inverses, and tests of the chapter's theorems.
-Chapter 3 examples include the Cayley map, the exponential map, and the
-Schwarz–Christoffel square with fixed prevertices. The
-[lunar Mercator example](docs/lunar-mercator.md) applies the cubic map
-from Chapter 4 to a georeferenced LROC mosaic crop, with three named
-craters and a local scale plot. General polygon mappings are on the
-[roadmap (Spanish)](ROADMAP.md).
-
-The [recovered lunar outlines](docs/lunar-thesis-outlines.md) compare
-the original Figure 4.5 shapes under the square and cube maps and
-overlay the same outlines on the LROC mosaic in Peirce's projection.
-Open the [interactive outline explorer](examples/lunar-thesis-interactive.html)
-to follow individual boundary points from an orthographic lunar globe to
-the Mercator tracing and z², z³, Log(1 + z), or Peirce.
-
-The [global lunar mosaic in Peirce's projection](docs/peirce-mosaic.md)
-shows both hemispheres, four named craters and a local-scale panel.
-The [unified Peirce atlas](examples/peirce-atlas.html) combines structural,
-imagery, scale and joined-tile views while retaining the same selected point.
-The [graticule](docs/peirce-global.md) documents the cuts and comparison
-against PROJ.
-The [Mercator-to-Peirce comparison and tiling](examples/peirce_tessellation.png)
-shows how alternating half-turn copies join along square boundaries.
-The [applications roadmap](docs/applications-roadmap.md) describes the next
-examples and how each will be validated.
-
-## Installation
-
-From the repository root, install the package with Python 3.10 or later.
+Use Python 3.10 or later. From the repository root:
 
 ```bash
+python -m venv .venv
+# PowerShell: .\.venv\Scripts\Activate.ps1
+# Bash/zsh: source .venv/bin/activate
 python -m pip install -e .
 ```
 
-For notebook and development tools, use `python -m pip install -e ".[dev,notebooks]"`.
-
-## Quick start
-
-Reflect a point across the real axis.
-
 ```python
-from pyconformal.linear import Reflection
+from pyconformal.mobius import Mobius, chordal_distance
 
-reflect = Reflection(0)
-print(reflect(1 + 2j))  # (1-2j)
-print(reflect.preserves_orientation)  # False
+infinity = complex(float("inf"), 0)
+f = Mobius.from_three_points((1, 1j, -1), (0, 1, infinity))
+z = 0.2 + 0.3j
+print(f(z))
+print(chordal_distance(f.inverse()(f(z)), z))
 ```
 
-Map the center of the unit disk to the upper half-plane.
+[Reproduction commands and reference data](docs/reproducibility.md)
 
-```python
-from pyconformal.mobius import disk_to_upper_half_plane
+## Preview the complete website
 
-print(disk_to_upper_half_plane(0j))  # 1j
+Use Python 3.11 or later for the hash-verified publication environment. Serve the generated site over local HTTP so image-based animations can read their pixels.
+
+```bash
+python -m pip install --require-hashes -r requirements/site.txt
+python scripts/build_pages.py
+python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
-## Academic attribution
+Open http://127.0.0.1:8000. Edit source files, then rebuild; site/ is generated and stays outside Git.
 
-> **Vega Penagos, C. A. & Olivero Zapata, H. A.** (2015).
-> *Implementación en software de aplicaciones conformes*.
-> Undergraduate thesis, Mathematics with an Emphasis in Statistics,
-> Faculty of Sciences, Universidad del Tolima, Ibagué, Colombia.
-> Advisor Juan Pablo Yáñez Puentes.
+## Repository map
 
-The [original thesis](thesis/) is the primary reference. Please cite it when
-using PyConformal in academic work. See [citation metadata](CITATION.cff).
-
-## Repository layout
-
-| Path | Contents |
+| Path | Purpose |
 | --- | --- |
-| [`src/pyconformal/linear/`](src/pyconformal/linear/) | Group P implementation |
-| [`tests/`](tests/) | Software tests and mathematical properties |
-| [`notebooks/`](notebooks/) | Jupyter tutorials |
-| [`examples/`](examples/) | Scripts that generate figures |
-| [`thesis/`](thesis/) | Original thesis |
-| [`ROADMAP.md`](ROADMAP.md) | Planned modules and their references to the thesis |
+| `src/pyconformal/` | Installable Python library. |
+| `examples/` | Stable HTML entry points and runnable Python examples. |
+| `examples/assets/` | Browser scripts, styles, images and input data. |
+| `web/` | Home page, shared interface, translations and publication allowlist. |
+| `docs/` | Mathematical models, assumptions, references and reproduction guides. |
+| `tests/` | Regression tests grouped by mathematical domain and website behavior. |
+| `scripts/` | Build, browser checks, numerical comparisons and data recovery. |
+| `research/` | Research references and independent validation evidence. |
+| `design/` | Editable brand sources and logo kit. |
+| `notebooks/` | Jupyter explorations. |
+| `thesis/` | Original thesis and attribution. |
+| `requirements/` | Hash-verified site build dependencies. |
 
-## Contributing
+## Status and limits
 
-Run `pytest`, `ruff check .`, `ruff format --check .`, and `mypy` before
-opening a pull request. When implementing a theorem or example, cite its chapter,
-section, theorem or figure number, and page in the docstring.
+Research preview, version 0.1.0a1. Implemented calculations include linear transformations, Möbius maps, the exponential map, a fixed Schwarz–Christoffel square and ideal coplanar electronics. The browser also explores a square torus and lunar projections. General polygon solving, spatial dielectric sensing and physical-device calibration remain future work.
 
-## License
+## Contribute
 
-[MIT](LICENSE)
+The contribution guide explains where to put code and assets, how to verify mathematical changes and which checks are required before publication.
+
+[Development and contribution guide](https://github.com/cavegap/pyconformal-engine/blob/main/CONTRIBUTING.md)
+
+[![CI](https://github.com/cavegap/pyconformal-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/cavegap/pyconformal-engine/actions/workflows/ci.yml)
+
+## Project and academic sources
+
+PyConformal was conceived and is developed by Cesar A. Vega Penagos.
+
+The project builds on the 2015 thesis by Cesar A. Vega Penagos and Hernan A. Olivero Zapata, advised by Juan Pablo Yáñez Puentes. New software and applications are identified separately from historical reconstructions.
+
+Cite the software for its implementation and the original sources for the mathematics or historical figures you use.
+
+[Model scope and attribution](docs/sources-and-scope.md) · [Citation metadata](CITATION.cff) · [Planned work](ROADMAP.md) · [Security reporting](SECURITY.md) · [MIT license](LICENSE)

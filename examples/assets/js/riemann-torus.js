@@ -66,6 +66,8 @@
  $('reset').onclick=()=>{$('u').value=.23;$('v').value=.31;$('camera').value=-28;periods=[0,0];render();};
  function move(event){const r=$('chart').getBoundingClientRect(),{margin,size}=lastState.chart;$('u').value=Math.max(0,Math.min(1,(event.clientX-r.left-margin)/size));$('v').value=Math.max(0,Math.min(1,1-(event.clientY-r.top-margin)/size));periods=[0,0];render();}
  $('chart').addEventListener('pointerdown',event=>{if(event.button!==0)return;dragging=true;$('chart').setPointerCapture(event.pointerId);move(event);});$('chart').addEventListener('pointermove',event=>{if(dragging)move(event);});for(const name of ['pointerup','pointercancel','lostpointercapture'])$('chart').addEventListener(name,()=>dragging=false);
+
+ window.PyConformalCase={capture:()=>({periods:periods.slice()}),describe:s=>[['m',s.periods[0]],['n',s.periods[1]]],validate:s=>{if(!s||!Array.isArray(s.periods)||s.periods.length!==2||s.periods.some(x=>!Number.isInteger(x)||Math.abs(x)>100000))throw Error('period');},restore:s=>{periods=s.periods.slice();render();}};
  // Expose only the small review interface needed by the numerical/browser checks.
  globalThis.RiemannTorusDemo=Object.freeze({state:()=>lastState,render});
  new ResizeObserver(render).observe($('chart'));render();

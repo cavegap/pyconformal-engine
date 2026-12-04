@@ -5,7 +5,7 @@ quincuncial projection. This example builds its northern hemisphere
 square. The same graticule and three lunar craters are shown in
 stereographic disk coordinates and in the square. [Peirce, 1879](https://www.jstor.org/stable/10.2307/2369491)
 
-![Stereographic disk and Peirce hemisphere square, both labeled with the north pole, equatorial corners and three lunar craters](../examples/peirce_hemisphere.png)
+![Stereographic disk and Peirce hemisphere square, both labeled with the north pole, equatorial corners and three lunar craters](../examples/assets/images/peirce_hemisphere.png)
 
 ## Projection
 

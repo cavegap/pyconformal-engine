@@ -31,7 +31,8 @@ def main() -> None:
     scale_samples = [[12, 25], [78, -62], [-111, 64], [-135, -28]]
     payload = {
         "sources": [
-            (here / name).read_text(encoding="utf-8") for name in ("sc-square.js", "peirce-map.js")
+            (here / name).read_text(encoding="utf-8")
+            for name in ("assets/js/sc-square.js", "assets/js/peirce-map.js")
         ],
         "square": [*square_samples, None],
         "geographic": geographic,

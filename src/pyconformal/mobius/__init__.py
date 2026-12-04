@@ -10,13 +10,9 @@ and (Corollary 2) two important variants when one of the source or target
 points is the point at infinity.
 
 The disk-to-half-plane example from §3.2 is available as
-:func:`disk_to_upper_half_plane`. Planned general-purpose operations include:
-
-* :class:`Mobius` — the basic class, with ``inverse``, ``compose``,
-  ``derivative``, and extension to the extended complex plane.
-* :meth:`Mobius.from_three_points` — implicit formula (Theorem 11).
-* :meth:`Mobius.from_three_points_z_inf` — Corollary 2, Case 1.
-* :meth:`Mobius.from_three_points_w_inf` — Corollary 2, Case 2.
+:func:`disk_to_upper_half_plane`. :class:`Mobius` provides finite and extended
+point evaluation, inverse, composition, derivative and ordered three-point
+construction. Numerical conditioning limits are documented on the class.
 
 References
 ----------
@@ -29,7 +25,9 @@ from __future__ import annotations
 
 from math import isfinite
 
-__all__ = ["disk_to_upper_half_plane"]
+from .general import Mobius, chordal_distance
+
+__all__ = ["Mobius", "chordal_distance", "disk_to_upper_half_plane"]
 
 
 def disk_to_upper_half_plane(z: complex) -> complex:

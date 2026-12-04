@@ -1,24 +1,10 @@
-/* Native links work without JavaScript. Storage is an optional convenience. */
+/* Native language paths take precedence over remembered preferences. */
 (() => {
-  const current = document.documentElement.lang;
-  const explicit = new URL(location.href).searchParams.get('lang');
-  let preferred = explicit === 'es' || explicit === 'en' ? explicit : null;
-  try {
-    if (explicit === 'es' || explicit === 'en') localStorage.setItem('pyconformal-language', explicit);
-    preferred = preferred || localStorage.getItem('pyconformal-language');
-  } catch { /* Browsing with storage blocked remains fully usable. */ }
-  document.addEventListener('DOMContentLoaded', () => {
-    const links = document.querySelectorAll('.language-picker a');
-    for (const link of links) {
-      const destination = link.getAttribute('href').split('#')[0];
-      link.setAttribute('href', destination + location.hash);
-      link.addEventListener('click', () => {
-        try { localStorage.setItem('pyconformal-language', link.lang); } catch { /* optional */ }
-      });
-    }
-    if (preferred && preferred !== current) {
-      const link = [...links].find(item => item.lang === preferred);
-      if (link) location.replace(link.href);
-    }
-  });
+ const current=document.documentElement.lang,url=new URL(location.href),explicit=url.searchParams.get('lang');
+ try {localStorage.setItem('pyconformal-language',explicit==='es'||explicit==='en'?explicit:current);}catch{}
+ document.addEventListener('DOMContentLoaded',()=>{
+  const links=[...document.querySelectorAll('.language-picker a')];
+  for(const link of links){const target=new URL(link.href);for(const [key,value] of url.searchParams)if(key!=='lang')target.searchParams.set(key,value);target.hash=location.hash;link.setAttribute('href',target.pathname+target.search+target.hash);}
+  if((explicit==='es'||explicit==='en')&&explicit!==current){const target=links.find(a=>a.lang===explicit);if(target)location.replace(target.href);}
+ });
 })();

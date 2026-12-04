@@ -533,6 +533,7 @@ def validate_site(output: Path) -> tuple[int, int]:
 
 def build(root: Path = ROOT) -> Path:
     """Build an allowlisted site, replacing only a previously marked output."""
+    from scripts.site_experience import enhance_experiments
     from scripts.site_languages import editions
 
     root = root.resolve()
@@ -613,6 +614,8 @@ def build(root: Path = ROOT) -> Path:
                 )
             else:
                 shutil.copy2(source, target)
+        if root / "web/landing/studies.json" in sources:
+            enhance_experiments(staging, root)
         if root / "web/landing/es.json" in sources:
             editions(staging, root)
         for page in staging.rglob("*.html"):
