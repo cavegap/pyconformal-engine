@@ -1,28 +1,28 @@
 # PyConformal
 
-[![CI](https://github.com/cavegap/pyconformal-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/cavegap/pyconformal-engine/actions/workflows/ci.yml)
-
 Explore complex analysis, ideal field models and map distortion through interactive experiments and reproducible Python calculations.
 
-[Open the public laboratory](https://cavegap.github.io/pyconformal-engine/) · [Browse the experiments](examples/index.html) · [Read the documentation](docs/README.md)
+[Open the public laboratory](https://cavegap.github.io/pyconformal-engine/) · [Browse the experiments](https://cavegap.github.io/pyconformal-engine/examples/index.html) · [Read the documentation](docs/README.md)
 
-## Web laboratory and Python library
+[![A mapped complex grid, a square temperature field and a Peirce graticule show shapes, fields and maps.](examples/assets/images/readme-overview.png)](https://cavegap.github.io/pyconformal-engine/examples/index.html)
 
-PyConformal is the interactive website, conceived and developed by Cesar A. Vega Penagos. PyConformal Engine is the Python library in this repository. The website introduces the experiments; the library, figure generators and tests let you reproduce and extend the supported calculations.
-
-The project builds on the 2015 thesis by Cesar A. Vega Penagos and Hernan A. Olivero Zapata, advised by Juan Pablo Yáñez Puentes. New software and applications are identified separately from historical reconstructions.
+Three views of the mathematics you can explore: the square map, an ideal steady-temperature model and a global projection. These reproducible plots introduce the topics; the interactive laboratory supplies the controls and explanations.
 
 ## Choose a question
 
 | Explore | Start here |
 | --- | --- |
-| Angles, orientation and local derivatives | [Group P](examples/group-p.html) · [Curves and tangents](examples/conformal-angle.html) |
-| Coordinate changes and inverses | [Three-point Möbius laboratory](examples/mobius-lab.html) |
-| Ideal fields and electronics | [Steady heat](examples/schwarz-christoffel-heat.html) · [Sensor sensitivity](examples/sensor-sensitivity.html) |
-| Lunar maps and distortion | [Peirce atlas](examples/peirce-atlas.html) |
-| Periods and paired points | [Square, torus and Riemann sphere](examples/riemann-torus.html) |
+| Angles, orientation and local derivatives | [Group P](https://cavegap.github.io/pyconformal-engine/examples/group-p.html) · [Curves and tangents](https://cavegap.github.io/pyconformal-engine/examples/conformal-angle.html) |
+| Coordinate changes and inverses | [Three-point Möbius laboratory](https://cavegap.github.io/pyconformal-engine/examples/mobius-lab.html) |
+| Ideal fields and electronics | [Steady heat](https://cavegap.github.io/pyconformal-engine/examples/schwarz-christoffel-heat.html) · [Sensor sensitivity](https://cavegap.github.io/pyconformal-engine/examples/sensor-sensitivity.html) |
+| Lunar maps and distortion | [Peirce atlas](https://cavegap.github.io/pyconformal-engine/examples/peirce-atlas.html) |
+| Periods and paired points | [Square, torus and Riemann sphere](https://cavegap.github.io/pyconformal-engine/examples/riemann-torus.html) |
 
 The fifteen interactive cases support case links, A/B comparison and figure, CSV and study-report exports. Technical notes state conventions, model limits and reference checks.
+
+## Web laboratory and Python library
+
+PyConformal is the interactive website. PyConformal Engine is the Python library in this repository. Explore a question in the browser, then use the implemented Python APIs, figure generators and reference checks to reproduce or extend its calculations.
 
 ## Run the Python code
 
@@ -76,10 +76,24 @@ Open http://127.0.0.1:8000. Edit source files, then rebuild; site/ is generated 
 | `thesis/` | Original thesis and attribution. |
 | `requirements/` | Hash-verified site build dependencies. |
 
-[Development and contribution guide](https://github.com/cavegap/pyconformal-engine/blob/main/CONTRIBUTING.md)
-
 ## Status and limits
 
 Research preview, version 0.1.0a1. Implemented calculations include linear transformations, Möbius maps, the exponential map, a fixed Schwarz–Christoffel square and ideal coplanar electronics. The browser also explores a square torus and lunar projections. General polygon solving, spatial dielectric sensing and physical-device calibration remain future work.
 
-[Model scope and attribution](docs/sources-and-scope.md) · [Planned work](ROADMAP.md) · [Citation metadata](CITATION.cff) · [Security reporting](SECURITY.md) · [MIT license](LICENSE)
+## Contribute
+
+The contribution guide explains where to put code and assets, how to verify mathematical changes and which checks are required before publication.
+
+[Development and contribution guide](https://github.com/cavegap/pyconformal-engine/blob/main/CONTRIBUTING.md)
+
+[![CI](https://github.com/cavegap/pyconformal-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/cavegap/pyconformal-engine/actions/workflows/ci.yml)
+
+## Project and academic sources
+
+PyConformal was conceived and is developed by Cesar A. Vega Penagos.
+
+The project builds on the 2015 thesis by Cesar A. Vega Penagos and Hernan A. Olivero Zapata, advised by Juan Pablo Yáñez Puentes. New software and applications are identified separately from historical reconstructions.
+
+Cite the software for its implementation and the original sources for the mathematics or historical figures you use.
+
+[Model scope and attribution](docs/sources-and-scope.md) · [Citation metadata](CITATION.cff) · [Planned work](ROADMAP.md) · [Security reporting](SECURITY.md) · [MIT license](LICENSE)
