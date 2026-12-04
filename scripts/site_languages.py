@@ -195,6 +195,7 @@ def editions(output: Path, root: Path) -> None:
                 f'<link rel="icon" type="image/svg+xml" href="{prefix}/assets/landing/pyconformal-mark.svg">'
                 f'<link rel="stylesheet" href="{prefix}/assets/landing/language.css">'
                 f'<link rel="stylesheet" href="{prefix}/assets/landing/experience.css">'
+                f'<link rel="stylesheet" href="{prefix}/assets/landing/lab-tools.css">'
                 f'<script src="{prefix}/assets/landing/language.js"></script>'
                 f'<link rel="alternate" hreflang="es" href="{spanish}">'
                 f'<link rel="alternate" hreflang="en" href="{english}">'

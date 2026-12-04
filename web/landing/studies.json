@@ -1,0 +1,167 @@
+{
+  "group-p": {
+    "doc": "thesis-guide",
+    "question": "Move A or B, then compare the angle after reflection. Which quantity changes: opening or orientation?",
+    "check": "Check the same nonzero vectors before and after each matrix. Reflection reverses orientation while preserving the unsigned angle.",
+    "version": "group-p/1",
+    "topic": "shapes",
+    "related": [
+      "conformal-angle",
+      "square-map"
+    ]
+  },
+  "conformal-angle": {
+    "doc": "notation",
+    "question": "Predict what happens to the two tangent directions when P reaches a critical point. Then compare a regular point.",
+    "check": "The derivative maps both tangent vectors. A zero derivative makes that tangent-image angle undefined; it is not a rendering failure.",
+    "version": "conformal-angle/1",
+    "topic": "shapes",
+    "related": [
+      "square-map",
+      "exponential-map"
+    ]
+  },
+  "square-map": {
+    "doc": "notation",
+    "question": "Compare P and −P under z². Do equal images imply that the two source points are the same?",
+    "check": "For z², f′(z) = 2z. Angle preservation is local at regular points; the global map identifies z and −z.",
+    "version": "square-map/1",
+    "topic": "shapes",
+    "related": [
+      "mobius-lab",
+      "riemann-torus"
+    ]
+  },
+  "object-reveal": {
+    "doc": "notation",
+    "question": "Follow a roof corner and compare its image under the principal logarithm. Why does this chosen contour recover a house?",
+    "check": "The source was constructed by exponentiating a house on one logarithm branch. This is an inverse-map example, not an object-recognition method.",
+    "version": "object-reveal/1",
+    "topic": "shapes",
+    "related": [
+      "exponential-map",
+      "conformal-angle"
+    ]
+  },
+  "disk-to-halfplane": {
+    "doc": "notation",
+    "question": "Move from the center to the boundary and then to −1. Distinguish an interior point, a boundary point and a pole.",
+    "check": "Check 0 → i and i → 1. Interior points have positive imaginary image coordinate; the pole −1 has no finite image.",
+    "version": "disk-to-halfplane/1",
+    "topic": "shapes",
+    "related": [
+      "mobius-lab",
+      "schwarz-christoffel-square"
+    ]
+  },
+  "exponential-map": {
+    "doc": "notation",
+    "question": "Keep the real coordinate fixed and compare imaginary coordinates differing by 2π. What changes in the source and in the image?",
+    "check": "The radius is exp(Re z); the imaginary coordinate determines direction modulo 2π. Local conformality does not give global injectivity.",
+    "version": "exponential-map/1",
+    "topic": "shapes",
+    "related": [
+      "object-reveal",
+      "riemann-torus"
+    ]
+  },
+  "schwarz-christoffel-square": {
+    "doc": "schwarz-christoffel-square",
+    "question": "Match a prevertex to a corner, then move into the interior. Where does the center reference i go?",
+    "check": "The normalization is fixed: S(i) = 0, and the four prevertices map to the stated square corners. The boundary is interpreted by upper-half-plane limits.",
+    "version": "schwarz-christoffel-square/1",
+    "topic": "fields",
+    "related": [
+      "schwarz-christoffel-heat",
+      "coplanar-waveguide"
+    ]
+  },
+  "schwarz-christoffel-heat": {
+    "doc": "square-heat",
+    "question": "Find the 60 °C center, then follow an isotherm in both domains. Does the same temperature imply the same heat flux?",
+    "check": "T(u,v) = 60 + 40uv is harmonic and matches the prescribed edge temperatures. Flux also requires conductivity, the coordinate scale and the transformed gradient.",
+    "version": "schwarz-christoffel-heat/1",
+    "topic": "fields",
+    "related": [
+      "schwarz-christoffel-square",
+      "coplanar-sensor"
+    ]
+  },
+  "coplanar-waveguide": {
+    "doc": "coplanar-waveguide",
+    "question": "Find the gap for 50 Ω, keep that case as A, then change the permittivity and compare.",
+    "check": "At width 1 mm and relative permittivity 4, the ideal 50 Ω gap is about 0.258344 mm. The linked reference compares compatible quasi-static models; it does not validate a manufactured PCB.",
+    "version": "coplanar-waveguide/1",
+    "topic": "fields",
+    "related": [
+      "coplanar-sensor",
+      "sensor-sensitivity"
+    ]
+  },
+  "coplanar-sensor": {
+    "doc": "coplanar-sensor",
+    "question": "Keep geometry fixed and double the uniform permittivity. Then double the gap. Which response is proportional?",
+    "check": "For width 1 mm, gap 0.25 mm, length 20 mm and relative permittivity 3, C ≈ 1.210915 pF. Independent boundary-element checks are documented, including mesh convergence.",
+    "version": "coplanar-sensor/1",
+    "topic": "fields",
+    "related": [
+      "sensor-sensitivity",
+      "coplanar-waveguide"
+    ]
+  },
+  "peirce-atlas": {
+    "doc": "peirce-atlas",
+    "question": "Keep one geographic point while switching the mosaic, grid and scale views. What is preserved, and where does scale grow?",
+    "check": "The readout uses the same longitude and latitude in every view. Relative scale is measured against the pole convention; the cut and its singular points need separate interpretation.",
+    "version": "peirce-atlas/1",
+    "topic": "maps",
+    "related": [
+      "lunar-thesis-interactive",
+      "riemann-torus"
+    ]
+  },
+  "lunar-thesis-interactive": {
+    "doc": "lunar-thesis-outlines",
+    "question": "Follow the same marked outline sample through the three views. Compare a historical reconstruction with a geographic reference.",
+    "check": "Selection follows archived samples. The image registration is approximate and is not a geodetic measurement; the linked notes explain provenance and reconstruction.",
+    "version": "lunar-thesis-interactive/1",
+    "topic": "maps",
+    "related": [
+      "peirce-atlas",
+      "square-map"
+    ]
+  },
+  "riemann-torus": {
+    "doc": "local-and-global",
+    "question": "Compare P and −P, then select a half-period. How do two preimages come together at a branch point?",
+    "check": "The square torus has periods 1 and i. The elliptic map is even and has degree two; its branch values are ∞, +1, −1 and 0. The 3D torus illustrates gluing, not the metric.",
+    "version": "riemann-torus/1",
+    "topic": "surfaces",
+    "related": [
+      "square-map",
+      "mobius-lab"
+    ]
+  },
+  "sensor-sensitivity": {
+    "doc": "coplanar-sensor",
+    "question": "Which gap gives the largest magnitude of local sensitivity? Compare the slope in pF/mm with percentage sensitivity.",
+    "check": "The sweep evaluates the existing homogeneous two-strip model at 81 gaps. A centered finite difference estimates dC/dg. It does not simulate a localized sample or measurement noise.",
+    "version": "sensor-sensitivity/1",
+    "topic": "fields",
+    "related": [
+      "coplanar-sensor",
+      "coplanar-waveguide"
+    ]
+  },
+  "mobius-lab": {
+    "doc": "mobius-lab",
+    "question": "Choose the line target, then the circle target. Which source point is sent to infinity, and can the inverse recover P?",
+    "check": "The default triple maps 1 → 0, i → 1 and −1 → ∞. The live chordal residual checks both the three correspondences and the inverse, including a pole. It is a numerical diagnostic, not a physical distance.",
+    "version": "mobius-lab/1",
+    "topic": "shapes",
+    "related": [
+      "disk-to-halfplane",
+      "schwarz-christoffel-square"
+    ]
+  }
+}

@@ -61,6 +61,24 @@ The atlas uses a fixed central meridian of zero. Its markers are global
 geographic references; the separate thesis-tracing registration remains
 approximate.
 
+## Share, compare and export a case
+
+The public experiments can copy a link containing the inputs, selected display mode and model record. Triangle vertices and torus period lifts are included. Opening a compatible link restores that case; invalid or incompatible records are rejected. An explicit English or Spanish path takes precedence over a previously stored language preference.
+
+Keep A stores a snapshot for the current visit. Once opened, the A/B table updates while you edit B and shows numerical differences for compatible scalar readings. The language selector carries your current valid configuration, including edits made after opening a shared link. CSV exports include the model record and case link. The sensitivity CSV is a rectangular table with one header and 81 samples, explicit units in column names and geometry metadata; its first sample includes the case URL. Figure downloads combine the visible canvases with input values and readings. The sensitivity curve is rendered at export resolution; the other canvases preserve their plotted resolution and are not vector reconstructions.
+
+Download report saves a plain-text account of the question, current inputs and readings, model record, reproduction link and reference notes. If A is kept, the report also includes its readings, its link and the differences B − A. Python snippets use the current B inputs where supported. Readings retain the precision shown on screen; the checkpoint describes the model rather than independently verifying the exported run. Download the PNG separately to accompany the report.
+
+No account or server storage is used. Keep A is cleared when the page is reloaded; use the case link or export to retain a result. Static explanations remain readable without JavaScript. Interactive tools require JavaScript, and a blocked clipboard falls back to a selectable case link.
+
+Model records identify the formula and state schema, not a physical calibration or a Git commit. When a model convention changes, update its record in web/landing/studies.json so an older case cannot silently use incompatible assumptions. Record the repository commit separately for a publication.
+
+The sensor sweep uses gap and width in millimeters, length in millimeters and capacitance in picofarads. It fixes the vacuum permittivity to 8.8541878128 × 10⁻¹² F/m, matching the original browser sensor. Different CODATA editions used by SciPy can change the final digits. Sensitivity is a centered finite difference with relative step 10⁻⁴; it is not a detection limit.
+
+Available now: fixed-map demonstrations, the ideal electronics models, case comparison and the homogeneous sensor sweep. General polygon solvers, spatial dielectric sensing and manufactured-device validation remain future work. Python snippets are shown only for computations supported by the current Python code; the remaining cases link their reference and reproduction notes.
+
+Select a gap directly on the sensitivity curve, or focus it and use the left/right arrows, Home and End. Shift plus an arrow takes a larger step. The dashed tangent represents the local derivative at the selected geometry, not a line fitted to the full sweep.
+
 ## Report a result
 
 For the public site and offline HTML companion, install `.[site]` and run

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Capacitive sensor sensitivity | PyConformal Engine</title>
+<style>
+    :root { font: 16px/1.5 Inter, system-ui, sans-serif; color: #142e38; background: #f3f7f6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1040px; margin: auto; padding: clamp(18px, 5vw, 48px); }
+    a { color: #14645b; }
+    h1 { font: 500 clamp(2rem, 6vw, 3.65rem)/1.05 "Instrument Serif", Georgia, serif; margin: .45em 0 .25em; }
+    header p { max-width: 68ch; }
+    nav, footer, small { font-size: .86rem; }
+    .controls, dl { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-block: 20px; }
+    label { display: grid; gap: 5px; align-content: start; flex: 1 1 145px; font-weight: 600; font-size: .9rem; }
+    input { min-width: 0; font: inherit; color: inherit; background: white; border: 1px solid #83a69c; border-radius: 6px; padding: 8px 11px; }
+    :is(input, a):focus-visible { outline: 3px solid #14645b; outline-offset: 3px; }
+    dl { border-block: 1px solid #c5d8d1; padding-block: 12px; }
+    dl div { flex: 1 1 145px; }
+    dt { color: #3e625c; font-size: .88rem; }
+    dd { margin: 3px 0 0; font: 600 1.3rem "IBM Plex Mono", ui-monospace, monospace; }
+    figure { margin: 12px 0; padding: 12px; border: 1px solid #cadbd6; border-radius: 12px; background: white; }
+    figcaption { font-weight: 700; }
+    canvas { display: block; width: 100%; aspect-ratio: 1.7; }
+    .diagram-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-block: 8px 4px; font-size: .86rem; }
+    .diagram-key :is(span, label) { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+    .swatch { width: 20px; height: 5px; border-radius: 2px; }
+    .drive { background: #9e3516; }
+    .sense { background: #234c9c; }
+    .field { background: #006258; }
+    #dimensions { display: block; color: #254653; font-weight: 650; }
+    #status { color: #9c3826; }
+    #status:empty { display: none; }
+    @media (max-width: 560px) { canvas { aspect-ratio: 1.6; } }
+  </style>
+<link href="../web/math.css" rel="stylesheet"/>
+<link href="example-guide.css" rel="stylesheet"/></head>
+<body>
+<main>
+<header>
+<nav aria-label="Examples"><a href="index.html">PyConformal Engine</a> · <a href="coplanar-waveguide.html">Coplanar waveguide</a></nav>
+<h1>Capacitive sensor sensitivity</h1><aside class="case-purpose"><p class="case-kicker">What you can explore</p><p><strong>Choose a gap by comparing sensitivity.</strong> Sweep the electrode separation, inspect the slope and compare geometry changes in a uniform dielectric.</p></aside>
+<p>Compare 81 geometries before choosing one case to investigate.</p>
+</header>
+<section class="formula-panel"><h2>Ideal two-strip capacitance</h2><div class="math-display" data-tex="k=\frac{g}{g+2w_{\mathrm{t}}},\qquad k^{\prime}=\sqrt{1-k^2}">k = g/(g + 2wt); k′ = √(1 − k²)</div><div class="math-display" data-tex="C^{\prime}=\varepsilon_0\varepsilon_r\frac{K(k^{\prime})}{K(k)},\qquad C\approx L C^{\prime}">C′ = ε0 εr K(k′)/K(k); C ≈ L C′</div><p>Here g is the full gap, wₜ is the width of each strip, and L is its physical length in meters. K uses the same modulus convention as the waveguide formula; the geometrical definitions of k differ.</p><p>C′ denotes capacitance per unit length in F/m, not a derivative. ε₀ is the vacuum permittivity and εᵣ is the dimensionless relative permittivity. The controls use millimeters; the length is converted to meters when computing C.</p><p>Here K is the complete elliptic integral of the first kind; k is its modulus and k′ is the complementary modulus. The integration variable θ is not a control.</p><div class="math-display" data-tex="K(k)=\int_0^{\pi/2}\frac{d\theta}{\sqrt{1-k^2\sin^2\theta}}">K(k) = ∫₀^(π/2) dθ/√(1 − k² sin²θ)</div><p class="notation-link"><a href="../docs/notation.md">Notation, domains and normalization</a></p></section>
+<section class="context-section"><h2>What does sensitivity mean here?</h2><p>The slope dC/dg measures the local capacitance change per millimeter of gap. The dimensionless elasticity compares percentage changes. Both depend on the chosen operating geometry.</p><div class="math-display" data-tex="S_g=\frac{dC}{dg},\qquad E_g=\frac{g}{C}\frac{dC}{dg}">Sg = dC/dg; Eg = (g/C) dC/dg</div><p>The derivative uses a centered difference with step 0.0001g. It is evaluated locally, not inferred from the spacing of the 81 plotted samples.</p><div class="math-display" data-tex="S_g\approx\frac{C(g+h)-C(g-h)}{2h},\qquad h=10^{-4}g">Sg ≈ [C(g + h) − C(g − h)]/(2h); h = 0.0001g</div><p>Hold width, length and permittivity fixed. For a small gap change Δg around the selected geometry, the tangent gives a first-order estimate:</p><div class="math-display" data-tex="\Delta C\approx S_g\Delta g,\qquad\frac{\Delta C}{C}\approx E_g\frac{\Delta g}{g}">ΔC ≈ Sg Δg; ΔC/C ≈ Eg Δg/g</div><p>Use g and Δg in millimeters and C in picofarads. This local linear estimate loses accuracy for large changes; it is not a measurement uncertainty or a detection limit.</p><p>A larger slope magnitude alone does not establish a better sensor: noise, tolerances, localized dielectric interfaces and calibration are separate questions.</p><p><a href="coplanar-sensor.html">Compare the electrode cross-section</a> · <a href="../docs/coplanar-sensor.md">Derivation and independent validation</a></p></section>
+
+
+
+<section aria-label="How to explore this example" class="example-guide"><h2>How to explore this example</h2><ol><li><strong>Choose an interval</strong><p>Set the minimum and maximum gap with width, length and uniform permittivity.</p></li><li><strong>Inspect a geometry</strong><p>Choose a gap inside the interval. The copper marker and sensitivity readings follow this case.</p></li><li><strong>Compare and export</strong><p>Keep A, change an input and compare. Download CSV for all 81 samples or download the figure.</p></li></ol><p class="guide-limit">Sensitivity is a derivative of the ideal model, not a sensor detection limit. Noise and localized materials require additional models and calibration.</p></section><div class="interactive-workspace"><div class="visual-stage"><figure>
+<figcaption>Capacitance versus electrode gap</figcaption><p class="sweep-summary" id="sweep-summary"></p><canvas id="sweep" role="slider" tabindex="0" aria-describedby="sweep-interaction" aria-label="Capacitance curve for 81 electrode gaps; the selected case is marked in copper"></canvas>
+<p class="sweep-help" id="sweep-interaction">Choose a gap on the curve. Use left and right arrows, or Home and End, when the plot has focus. The dashed copper segment shows the local tangent.</p><p class="sweep-result" id="sweep-reading"></p></figure><div class="sweep-table"><table><caption>Selected samples · CSV includes all 81</caption><thead><tr><th>Gap (mm)</th><th>Capacitance (pF)</th></tr></thead><tbody id="sample-body"></tbody></table></div></div>
+<aside class="parameter-rail" aria-label="Controls and readings"><section class="parameter-controls"><h2>Controls</h2><div class="controls">
+<label>Electrode width (mm)<input id="width" type="number" min=".001" max="1000" step="any" value="1"></label>
+<label>Electrode length (mm)<input id="length" type="number" min=".001" max="1000" step="any" value="20"></label>
+<label>Relative permittivity<input id="permittivity" type="number" min="1" max="30" step="any" value="3"></label>
+<label>Minimum gap (mm)<input id="gap-min" type="number" min=".001" max="1000" step="any" value=".1"></label>
+<label>Maximum gap (mm)<input id="gap-max" type="number" min=".001" max="1000" step="any" value="2"></label>
+<label>Selected gap (mm)<input id="gap" type="number" min=".001" max="1000" step="any" value=".25"></label>
+</div></section><div class="live-results"><dl><div><dt>Capacitance for this length</dt><dd id="total"></dd></div><div><dt>Local sensitivity dC/dg</dt><dd id="sensitivity"></dd></div><div><dt>Elasticity (g/C) dC/dg</dt><dd id="elasticity"></dd></div></dl><p id="status" role="status"></p></div></aside></div>
+<footer>Zero-thickness strips in a uniform dielectric. The length
+    estimate uses the two-dimensional solution and omits longitudinal end
+    effects. <a href="../docs/coplanar-sensor.md">Model and numerical verification</a>.</footer>
+<nav aria-label="Example reading route" class="example-route"><a href="index.html">All examples</a><a href="../docs/coplanar-sensor.md">Model and assumptions</a><a href="../docs/reproducibility.md">Reproduce</a><a href="../docs/sources-and-scope.md">Sources and scope</a></nav></main>
+<script src="sensor-sensitivity-model.js"></script><script src="sensor-sensitivity.js"></script>
+</body>
+<script src="example-guide.js"></script></html>

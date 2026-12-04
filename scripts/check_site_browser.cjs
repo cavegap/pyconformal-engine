@@ -16,6 +16,56 @@ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; ch
 const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),relative=decodeURIComponent(url.pathname),file=path.resolve(site,'.'+relative+(relative.endsWith('/')?'index.html':''));if(!file.startsWith(site+path.sep))throw Error('Forbidden path');if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return;}const body=fs.readFileSync(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(req.method==='HEAD'?undefined:body);}catch{res.writeHead(404);res.end();}});
 const routeMap={landing:'index.html','landing-reduced':'index.html',gallery:'examples/index.html','sources-doc':'docs/sources-and-scope.html','exercise-doc':'docs/exercises.html',notation:'docs/notation.html'};
 const tests={
+'mobius-lab':`
+const get=id=>document.getElementById(id);
+check(get('mapped').textContent.includes('0.392')&&get('mapped').textContent.includes('0.569'),'default reproduces Cayley');
+check(Number(get('inverse-error').textContent)<1e-12&&Number(get('anchor-error').textContent)<1e-12,'spherical residuals');
+get('pole').click();check(get('mapped').textContent==='∞'&&get('scale').textContent==='—','finite chart pole explained');
+document.querySelector('[data-lab=reset]').click();
+get('target').value='circle';get('target').dispatchEvent(new Event('change',{bubbles:true}));
+check(get('mapped').textContent.includes('0.200')&&get('mapped').textContent.includes('0.300'),'circle target gives identity');
+check(get('pole').disabled&&get('pole-value').textContent==='∞','affine pole is infinity');
+get('target').value='line';get('target').dispatchEvent(new Event('change',{bubbles:true}));
+const output=get('image'),r=output.getBoundingClientRect(),cw=output.clientWidth,ch=output.clientHeight,unit=Math.min((cw-50)/8.4,(ch-50)/8.4),requested=[.5,.7];
+const imageClick=new MouseEvent('click',{clientX:r.left+(cw/2+requested[0]*unit)*r.width/cw,clientY:r.top+(ch/2-requested[1]*unit)*r.height/ch,bubbles:true});output.dispatchEvent(imageClick);
+const selectedImage=[((imageClick.clientX-r.left)*cw/r.width-cw/2)/unit,(ch/2-(imageClick.clientY-r.top)*ch/r.height)/unit];
+const M=MobiusModel.Mobius.fromThreePoints([[1,0],[0,1],[-1,0]],[[0,0],[1,0],null]);
+check(MobiusModel.distance(M.apply([Number(get('p-x').value),Number(get('p-y').value)]),selectedImage)<1e-12,'image click applies inverse at the selected pixel');
+const before=Number(get('p-x').value);get('source').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+check(Math.abs(Number(get('p-x').value)-before-.05)<1e-12,'source keyboard moves P');
+get('z1-x').value=0;get('z1-y').value=1;get('z1-x').dispatchEvent(new Event('input',{bubbles:true}));
+check(get('mapped').textContent==='—'&&get('status').textContent.length>0,'coincident anchors rejected');
+document.querySelector('[data-lab=reset]').click();
+await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+check(document.querySelector('.lab-python code').textContent.includes('Mobius.from_three_points'),'actual Python API reproduction');
+`,
+
+'sensor-sensitivity':`const result=SensorSensitivity.study(1,.1,2,20,3,.25);check(result.rows.length===81,'81 sweep samples');check(Math.abs(result.C-1.2109151283)<1e-9,'reference capacitance');check(result.slope<0&&result.elasticity<0,'negative gap sensitivity');
+const chart=document.getElementById('sweep'),gap=document.getElementById('gap');
+check(chart.getAttribute('role')==='slider'&&chart.tabIndex===0,'curve is keyboard accessible');
+for(const [key,expected] of [['End',2],['Home',.1],['ArrowRight',.12375]]){chart.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));check(Math.abs(Number(gap.value)-expected)<1e-10,'curve keyboard '+key);}
+const rect=chart.getBoundingClientRect(),capture=chart.setPointerCapture;chart.setPointerCapture=()=>{};
+chart.dispatchEvent(new PointerEvent('pointerdown',{button:0,pointerId:42,clientX:rect.left+60+(rect.width-78)*.5,bubbles:true}));chart.setPointerCapture=capture;
+check(Math.abs(Number(gap.value)-1.05)<1e-10,'curve pointer selects a gap');
+const record=PyConformalLab.capture(),exportRows=PyConformalCase.csv(record,PyConformalLab.caseURL(record));
+check(exportRows.length===82&&exportRows.every(row=>row.length===8),'rectangular CSV has header and 81 samples');
+check(exportRows[0][0]==='gap_mm'&&exportRows[1][7].includes('case='),'CSV columns and reproducible case link');
+const plotContext=chart.getContext('2d'),originalFill=plotContext.fillText,tickTexts=[];
+plotContext.fillText=function(label,...args){tickTexts.push(String(label));return originalFill.call(this,label,...args);};
+try {
+ for(const [id,value] of Object.entries({width:'.001',length:'.001',permittivity:'1','gap-min':'.001','gap-max':'.002',gap:'.0015'}))document.getElementById(id).value=value;
+ gap.dispatchEvent(new Event('input',{bubbles:true}));
+ check(document.getElementById('total').textContent.includes('e-')&&Number.parseFloat(document.getElementById('total').textContent)>0,'small positive capacitance is not displayed as zero');
+ const smallTickLabels=tickTexts.filter(label=>label.includes('e-3'));check(new Set(smallTickLabels).size>=5,'small gap axis has distinct labeled ticks');
+ const exported=PyConformalLab.report();check(exported.includes(document.getElementById('total').textContent),'small-value report agrees with readout');
+ tickTexts.length=0;
+ for(const [id,value] of Object.entries({'gap-min':'999.99','gap-max':'1000',gap:'999.995'}))document.getElementById(id).value=value;
+ gap.dispatchEvent(new Event('input',{bubbles:true}));
+ const narrowTicks=tickTexts.filter(label=>Number(label)>999);check(narrowTicks.length>=2&&new Set(narrowTicks).size===narrowTicks.length,'narrow gap interval retains distinct axis values');
+
+} finally {plotContext.fillText=originalFill;}
+
+document.querySelector('[data-lab=reset]').click();`,
 'riemann-torus':`const D=RiemannTorusDemo,T=RiemannTorus,byId=id=>document.getElementById(id);const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));check(document.querySelectorAll('math').length>=3,'elliptic formulas rendered');let s=D.state();check(dist(s.result.sphere,s.paired.sphere)<1e-12,'paired torus points have one image');const before=s.result.sphere.slice(),lift=byId('lift').textContent;byId('period-real').click();byId('period-imag').click();s=D.state();check(s.periods[0]===1&&s.periods[1]===1&&lift!==byId('lift').textContent,'periods change representative');check(dist(before,s.result.sphere)<1e-14,'periods keep same image');for(const button of document.querySelectorAll('[data-branch]')){button.click();s=D.state();check(s.ramified,'half-period is ramified');check(dist(s.result.sphere,s.paired.sphere)<1e-12,'branch image agrees');check(button.getAttribute('aria-pressed')==='true','branch preset selected');}byId('reset').click();const cv=byId('chart'),r=cv.getBoundingClientRect(),capture=cv.setPointerCapture,{margin,size}=D.state().chart;cv.setPointerCapture=()=>{};cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+margin+size*.4,clientY:r.top+margin+size*.8,pointerId:42,button:0,bubbles:true}));cv.dispatchEvent(new PointerEvent('pointerup',{pointerId:42,bubbles:true}));cv.setPointerCapture=capture;s=D.state();check(Math.abs(s.p[0]-.4)<.002&&Math.abs(s.p[1]-.2)<.002,'drag selects complex coordinate');const mapped=s.result.sphere.slice();byId('camera').value=90;byId('camera').dispatchEvent(new Event('input'));check(dist(mapped,D.state().result.sphere)<1e-14,'camera does not change map');check(byId('status').textContent.includes(L('locally conformal','localmente conforme')),'status follows page language');byId('reset').click();`,
 
 'notation':`check(document.querySelectorAll('math').length>15,'rendered mathematics');check(document.querySelector('mfrac'),'native fractions');`,
@@ -27,7 +77,25 @@ const tests={
 'coplanar-waveguide':`check(document.querySelectorAll('math').length>=3,'elliptic model formulas');check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');byId('design').click();check(Math.abs(Number.parseFloat(byId('impedance').textContent)-50)<.01,'50 ohm design');const values=[widthInput.value,gapInput.value,permittivityInput.value];widthInput.value=0;render();check(byId('impedance').textContent==='—'&&byId('status').textContent.length>0,'invalid geometry explained');[widthInput.value,gapInput.value,permittivityInput.value]=values;render();byId('show-field').checked=false;byId('show-field').dispatchEvent(new Event('change'));byId('show-field').checked=true;byId('show-field').dispatchEvent(new Event('change'));`,
 'coplanar-sensor':`check(document.querySelector('mfrac'),'sensor formula');check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');const values=controls.map(i=>i.value),base=Number.parseFloat(byId('total').textContent);byId('permittivity').value=Number(values[3])*2;render();check(Math.abs(Number.parseFloat(byId('total').textContent)-2*base)<.005,'uniform dielectric capacitance scales linearly');byId('width').value=0;render();check(byId('total').textContent==='—'&&byId('status').textContent.length>0,'invalid sensor geometry explained');controls.forEach((input,i)=>input.value=values[i]);render();check(Number.parseFloat(byId('double-gap').textContent)<Number.parseFloat(byId('total').textContent),'double gap lowers capacitance');`,
 'lunar-thesis-interactive':`document.querySelector('[data-map="log"]').click();check(document.querySelector('[data-formula-map="log"]').hidden===false,'log formula follows selection');document.querySelector('[data-map="cube"]').click();check(document.querySelector('[data-formula-map="log"]').hidden,'old formula hidden');check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');const selected=slider.value;for(const b of maps){b.click();check(slider.value===selected,'map change preserves contour sample');}const c=image.getContext('2d'),fill=c.fillText;let labels=[];c.fillText=function(t,...args){labels.push(t);return fill.call(this,t,...args);};render();c.fillText=fill;check(labels.includes('P′'),'lunar transformed selection labeled');document.querySelector('[data-map="square"]').click();const chosen=data.markers[1],r=source.getBoundingClientRect(),q=sourceView.project(sourceView.boundary[chosen]);source.dispatchEvent(new MouseEvent('click',{clientX:r.left+q[0],clientY:r.top+q[1],bubbles:true}));check(Number(slider.value)===chosen,'lunar click selects reference vertex');marks[0].click();`,
-'gallery':`check(!document.querySelector('.gallery-intro .preview-motion'),'effects control outside the introduction');check(document.querySelector('.preview-toolbar .preview-motion'),'effects control next to previews');check(document.querySelector('.preview-motion').getAttribute('aria-describedby')==='preview-effects-help','effect explanation associated with control');check(document.querySelector('footer .project-credit').textContent.includes('Cesar A. Vega Penagos'),'project author explicit');check(!document.querySelector('footer').textContent.includes('Olivero'),'thesis coauthor not presented as project author');check(!document.querySelector('.purpose-audience'),'routes open to the general public');check(document.querySelectorAll('.purpose-card').length===4,'four purpose routes');check(document.querySelectorAll('.purpose-card[href]').length===4,'purpose routes link to tasks');check(document.querySelectorAll('.discovery-card').length===13,'thirteen individual cases');check(document.querySelectorAll('.discovery-card svg').length===13,'visual preview for every case');check(document.querySelectorAll('.discovery-card h3').length===13,'a question for every case');const pause=document.querySelector('.preview-motion');pause.click();check(document.body.classList.contains('gallery-paused'),'preview effects paused');pause.click();check(document.querySelector('.site-header a[href="../index.html"]'),'gallery home');check(document.querySelector('a[href="../docs/reproducibility.html"]'),'reproduction route');`,
+'gallery':`check(!document.querySelector('.gallery-intro .preview-motion'),'effects control outside the introduction');check(document.querySelector('.preview-toolbar .preview-motion'),'effects control next to previews');check(document.querySelector('.preview-motion').getAttribute('aria-describedby')==='preview-effects-help','effect explanation associated with control');check(document.querySelector('footer .project-credit').textContent.includes('Cesar A. Vega Penagos'),'project author explicit');check(!document.querySelector('footer').textContent.includes('Olivero'),'thesis coauthor not presented as project author');check(!document.querySelector('.purpose-audience'),'routes open to the general public');check(document.querySelectorAll('.purpose-card').length===4,'four purpose routes');check(document.querySelectorAll('.purpose-card[href]').length===4,'purpose routes link to tasks');check(document.querySelectorAll('.discovery-card').length===15,'fifteen individual cases');check(document.querySelectorAll('.discovery-card svg').length===15,'visual preview for every case');check(document.querySelectorAll('.discovery-card h3').length===15,'a question for every case');const pause=document.querySelector('.preview-motion');pause.click();check(document.body.classList.contains('gallery-paused'),'preview effects paused');pause.click();check(document.querySelector('.site-header a[href="../index.html"]'),'gallery home');check(document.querySelector('a[href="../docs/reproducibility.html"]'),'reproduction route');
+const query=document.getElementById('experiment-query'),topic=document.getElementById('experiment-topic'),clear=document.getElementById('gallery-clear');
+const visible=()=>[...document.querySelectorAll('.discovery-card')].filter(c=>!c.hidden);
+check(query&&topic&&!document.getElementById('gallery-search').hidden,'local search available');
+query.value='50ohm';query.dispatchEvent(new Event('input',{bubbles:true}));
+check(visible().length===1&&visible()[0].querySelector('a').getAttribute('href')==='coplanar-waveguide.html','search uses mathematical aliases');
+topic.value='maps';topic.dispatchEvent(new Event('change',{bubbles:true}));
+check(visible().length===0&&!document.getElementById('gallery-empty').hidden,'empty intersection explained');
+clear.click();query.value='Mobius';query.dispatchEvent(new Event('input',{bubbles:true}));
+check(visible().length===1&&visible()[0].querySelector('a').getAttribute('href')==='mobius-lab.html','accent-insensitive question search');
+clear.click();topic.value='maps';topic.dispatchEvent(new Event('change',{bubbles:true}));
+check(visible().length===2,'map topic has two cases');
+check(new URL(location.href).searchParams.get('topic')==='maps','topic retained in shareable URL');
+const languageLink=document.querySelector('.language-picker a[lang="en"]');
+check(new URL(languageLink.href).searchParams.get('topic')==='maps','language selector retains topic');
+query.value='<img src=x>';query.dispatchEvent(new Event('input',{bubbles:true}));
+check(!document.querySelector('img[src="x"]')&&visible().length===0,'search query stays inert text');
+clear.click();check(visible().length===15&&!new URL(location.href).searchParams.has('topic'),'show all resets filters');
+`,
 'sources-doc':`check(document.querySelector('a[href="https://doi.org/10.18273/revint.v34n1-2016002"]'),'mentor reference');check(document.querySelector('.table-scroll'),'scope comparison');`,
 'landing':`
 if(innerWidth>=1200){const fitTitle=document.getElementById('about-title'),fitRange=document.createRange();fitRange.selectNodeContents(fitTitle);check(fitRange.getClientRects().length===1,'About heading fits its wide panel on one line');}
@@ -231,6 +299,40 @@ let ready=false;for(let i=0;i<100;i++){const r=await call('Runtime.evaluate',{ex
 const expression=`(async()=>{const L=(en,es)=>document.documentElement.lang==='es'?es:en;const check=(b,m)=>{if(!b)throw Error(m)};try{${tests[name]}check(document.querySelector('.language-picker a:first-child').lang==='en','English first');const picker=document.querySelector('.language-picker').getBoundingClientRect(),heading=document.querySelector('h1').getBoundingClientRect();check(picker.bottom<=heading.top+1,'language selector above the page title');check(picker.right>innerWidth*.7,'language selector aligned to the right');if(document.body.classList.contains('page-example')){check(document.querySelector('.case-purpose strong'),'concrete purpose for this case');check(!document.querySelector('.case-audience'),'case introduction open to the general public');check(document.querySelector('.case-kicker'),'highlighted introduction retained');
 const workspace=document.querySelector('.interactive-workspace'),parameters=workspace.querySelector('.parameter-controls'),visual=workspace.querySelector('.visual-stage');
 check(workspace&&parameters&&visual,'controls beside their visual result');
+check(window.PyConformalLab,'portable case tools initialized');
+check(document.querySelectorAll('.related-experiments .related-grid a').length===2,'two connected next questions');
+for(const [w,h] of [[1,1],[3,2],[2,3],[1,20]]){const size=PyConformalLab.figureLayout(w,h);check(Math.abs(size.width/size.height-w/h)<1e-12&&size.width<=1028+1e-9&&size.height<=680+1e-9,'export preserves plot proportions');}
+
+const lab=PyConformalLab,record=lab.capture();lab.validate(record);
+check(JSON.parse(new URL(lab.caseURL(record)).searchParams.get('case')).case===record.case,'share link encodes case');
+const invalid=JSON.parse(JSON.stringify(record));invalid.case='unrelated';let rejected=false;try{lab.validate(invalid)}catch{rejected=true}check(rejected,'wrong case rejected');
+if(document.querySelector('.example-guide'))check(document.querySelector('.example-guide').getBoundingClientRect().top>workspace.getBoundingClientRect().top,'experiment precedes detailed guide');
+const swatch=document.getElementById('design');if(swatch)check(getComputedStyle(swatch).color!=='rgb(255, 255, 255)','design action text is legible');
+const onlyB=lab.report();check(onlyB.includes(document.querySelector('.study-question p').textContent.trim())&&onlyB.includes(lab.caseURL(lab.capture())),'report includes question and reproducible current case');
+check(!onlyB.includes(document.documentElement.lang==='es'?'Caso A guardado':'Kept case A'),'report does not invent a saved A');
+check(document.querySelector('[data-lab=report]'),'report download action available');
+document.querySelector('[data-lab=save]').click();document.querySelector('[data-lab=compare]').click();check(document.querySelector('.lab-comparison table'),'A/B comparison appears');
+const edited=workspace.querySelector('input[type=number],input[type=range]'),beforeEdit=edited.value;
+const step=Number(edited.step)||1,up=Number(beforeEdit)+step;
+edited.value=up<=Number(edited.max)?up:Number(beforeEdit)-step;edited.dispatchEvent(new Event('input',{bubbles:true}));
+await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+const labelCopy=edited.closest('label').cloneNode(true);labelCopy.querySelectorAll('input,select,output,.control-value').forEach(e=>e.remove());
+const row=[...document.querySelectorAll('.lab-comparison tbody tr')].find(r=>r.firstChild.textContent===labelCopy.textContent.replace(/\\s+/g,' ').trim());
+check(row&&row.children[2].textContent===edited.value&&row.dataset.changed==='true','B updates without another comparison click');
+check(row.children[3].textContent!=='—','numeric change is shown');
+const report=lab.report(),savedURL=lab.caseURL(record),currentURL=lab.caseURL(lab.capture());
+check(report.includes(savedURL)&&report.includes(currentURL)&&savedURL!==currentURL,'report preserves both reproducible A and current B');
+check(report.includes(document.documentElement.lang==='es'?'Cambios B − A':'Changes B − A'),'report includes scalar comparison');
+const code=document.querySelector('.lab-python code').textContent.trim();if(code)check(report.includes(code),'report Python agrees with current B');
+const expectedCheck=document.querySelector('.study-evidence p').textContent.trim();check(report.includes(expectedCheck),'report retains model checkpoint');
+if(edited.type==='number'){const temporary=edited.value;edited.value='';let badReport=false;try{lab.report()}catch{badReport=true}check(badReport,'invalid inputs cannot produce a stale report');edited.value=temporary;}
+
+const otherLanguage=[...document.querySelectorAll('.language-picker a')].find(a=>a.lang!==document.documentElement.lang);
+const linked=JSON.parse(new URL(otherLanguage.href).searchParams.get('case'));
+check(linked.inputs[edited.id]===edited.value,'language link retains current edits');
+const malformed=JSON.parse(JSON.stringify(lab.capture()));malformed.inputs[edited.id]='0x1';let badNumericRejected=false;try{lab.validate(malformed)}catch{badNumericRejected=true}check(badNumericRejected,'non-native numeric strings rejected');
+document.querySelector('[data-lab=restore]').click();check(edited.value===beforeEdit,'saved A restored after live comparison');
+
 check(getComputedStyle(document.querySelector('.case-purpose p:last-child')).maxWidth==='none','case introduction uses the available panel width');
 if(innerWidth>760){
  scrollTo(0,0);
@@ -240,7 +342,7 @@ if(innerWidth>760){
 }
 
 check(!document.querySelector('details,summary'),'explanations are visible subtitles');
-for(const element of document.querySelectorAll('input,select,button'))check(workspace.contains(element),'parameter control belongs to the visual workspace');
+for(const element of document.querySelectorAll('input,select,button'))check(workspace.contains(element)||element.closest('.lab-tools'),'parameter control belongs to the visual workspace');
 check(innerWidth>760?getComputedStyle(workspace.querySelector('.parameter-rail')).position==='sticky':getComputedStyle(parameters).position==='sticky','controls remain available while examining a plot');
 if(innerWidth<=760){
  const height=parameters.getBoundingClientRect().height;for(const canvas of [visual.querySelector('canvas'),[...visual.querySelectorAll('canvas')].at(-1)]){
@@ -272,6 +374,47 @@ async function assertLanguage(expression, message){
   const result=await call('Runtime.evaluate',{expression,returnByValue:true});
   if(!result.result.value)throw Error(message);
 }
+
+for(const language of ['en','es'])for(const name of ['group-p','riemann-torus','schwarz-christoffel-square','peirce-atlas','lunar-thesis-interactive','sensor-sensitivity','mobius-lab']){
+ const route=(language==='es'?'es/':'')+'examples/'+name+'.html?lang='+language;
+ await call('Page.navigate',{url:base+route});
+ for(let i=0;i<100;i++){const r=await call('Runtime.evaluate',{expression:`document.readyState==='complete' && Boolean(window.PyConformalLab) && PyConformalLab.capture().case===${JSON.stringify(name)} && document.documentElement.lang===${JSON.stringify(language)}`,returnByValue:true});if(r.result.value)break;await sleep(60);}
+ const prepared=await call('Runtime.evaluate',{expression:`(()=>{
+  const slug=PyConformalLab.capture().case;
+  if(slug==='group-p')document.querySelector('.visual-stage canvas').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+  if(slug==='riemann-torus'){document.getElementById('period-real').click();document.getElementById('period-imag').click();}
+  if(slug==='schwarz-christoffel-square'){document.getElementById('electrostatics').click();document.querySelector('[data-prevertex="inf"]').click();}
+  if(slug==='peirce-atlas')document.querySelector('[data-view="scale"]').click();
+  if(slug==='lunar-thesis-interactive')document.querySelector('[data-map="log"]').click();
+  if(slug==='sensor-sensitivity'){document.getElementById('width').value=2;document.getElementById('width').dispatchEvent(new Event('input',{bubbles:true}));}
+  const record=PyConformalLab.capture();return {record,url:PyConformalLab.caseURL(record)};
+ })()`,returnByValue:true});
+ const expected=prepared.result.value;await call('Page.navigate',{url:expected.url});
+ for(let i=0;i<100;i++){const r=await call('Runtime.evaluate',{expression:`document.readyState==='complete' && location.href===${JSON.stringify(expected.url)} && Boolean(window.PyConformalLab)`,returnByValue:true});if(r.result.value)break;await sleep(60);}
+ const restored=await call('Runtime.evaluate',{expression:"PyConformalLab.capture()",returnByValue:true});
+ if(JSON.stringify(restored.result.value)!==JSON.stringify(expected.record))throw Error(name+' shared case did not round-trip');
+ console.log(language+' '+name+' shared state restored');
+ const switched=await call('Runtime.evaluate',{expression:`(()=>{
+ const input=document.querySelector('.parameter-controls input[type=number],.parameter-controls input[type=range]');
+ const step=Number(input.step)||1,up=Number(input.value)+step;
+ input.value=up<=Number(input.max)?up:Number(input.value)-step;input.dispatchEvent(new Event('input',{bubbles:true}));
+ const record=PyConformalLab.capture();[...document.querySelectorAll('.language-picker a')].find(a=>a.lang!==document.documentElement.lang).click();return record;
+ })()`,returnByValue:true});
+ const other=language==='en'?'es':'en';
+ for(let i=0;i<100;i++){const r=await call('Runtime.evaluate',{expression:`document.readyState==='complete' && document.documentElement.lang===${JSON.stringify(other)} && Boolean(window.PyConformalLab)`,returnByValue:true});if(r.result.value)break;await sleep(60);}
+ const languageRecord=await call('Runtime.evaluate',{expression:"PyConformalLab.capture()",returnByValue:true});
+ if(JSON.stringify(languageRecord.result.value)!==JSON.stringify(switched.result.value))throw Error(name+' language switch lost current inputs');
+ console.log(language+' '+name+' current state retained across language switch');
+
+}
+
+
+await navigateLanguage('es/examples/index.html?lang=es&q=Mobius&topic=shapes','es','/es/examples/index.html');
+await assertLanguage("document.querySelectorAll('.discovery-card:not([hidden])').length===1 && document.getElementById('experiment-query').value==='Mobius'",'search restored from URL');
+await call('Runtime.evaluate',{expression:"document.querySelector('.language-picker a[lang=en]').click()"});
+for(let i=0;i<100;i++){const r=await call('Runtime.evaluate',{expression:"document.readyState==='complete' && document.documentElement.lang==='en'",returnByValue:true});if(r.result.value)break;await sleep(60);}
+await assertLanguage("document.getElementById('experiment-query').value==='Mobius' && document.getElementById('experiment-topic').value==='shapes' && document.querySelectorAll('.discovery-card:not([hidden])').length===1",'language switch retains gallery filters');
+console.log('Gallery search and topic retained across language switch');
 await call('Runtime.evaluate',{expression:"localStorage.removeItem('pyconformal-language')"});
 await navigateLanguage('index.html#cite','en','/index.html');
 await assertLanguage("document.querySelector('.language-picker a:first-child').lang==='en'",'English first in the selector');
@@ -279,15 +422,16 @@ await assertLanguage("document.querySelector('.language-picker a[lang=es]').getA
 await call('Runtime.evaluate',{expression:"document.querySelector('.language-picker a[lang=es]').click()"});
 for(let i=0;i<100;i++){const r=await call('Runtime.evaluate',{expression:"document.readyState==='complete'&&document.documentElement.lang==='es'&&location.pathname.endsWith('/es/index.html')",returnByValue:true});if(r.result.value)break;await sleep(80);}
 await assertLanguage("document.documentElement.lang==='es' && localStorage.getItem('pyconformal-language')==='es' && location.hash==='#cite'",'native switch to Spanish stores preference and fragment');
-await navigateLanguage('examples/index.html','es','/es/examples/index.html');
-await assertLanguage("document.querySelectorAll('.discovery-card').length===13",'preference survives navigating to another page');
+await navigateLanguage('es/examples/index.html','es','/es/examples/index.html');
+await assertLanguage("document.querySelectorAll('.discovery-card').length===15",'preference survives navigating to another page');
 await navigateLanguage('examples/index.html?lang=en','en','/examples/index.html');
 await assertLanguage("localStorage.getItem('pyconformal-language')==='en'",'explicit English choice overrides saved Spanish');
 await call('Emulation.setScriptExecutionDisabled',{value:true});
 await navigateLanguage('es/docs/notation.html','es','/es/docs/notation.html');
 await assertLanguage("document.querySelector('math') && document.querySelector('.language-picker a[lang=en]').getAttribute('href').includes('docs/notation.html')",'Spanish content, mathematics and native selector work without JavaScript');
 await navigateLanguage('examples/index.html','en','/examples/index.html');
-await assertLanguage("document.querySelectorAll('.discovery-card svg').length===13 && document.querySelector('h1').textContent.includes('discover')",'English gallery and previews work without JavaScript');
+await assertLanguage("document.querySelectorAll('.discovery-card svg').length===15 && document.querySelector('h1').textContent.includes('discover')",'English gallery and previews work without JavaScript');
+await assertLanguage("document.getElementById('gallery-search').hidden && [...document.querySelectorAll('.discovery-card')].every(c=>!c.hidden)",'all cases remain available without JavaScript');
 await call('Emulation.setScriptExecutionDisabled',{value:false});
 const storageBlock=await call('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(window,'localStorage',{get(){throw Error('storage blocked for test')}});"});
 errors=[];
@@ -296,7 +440,7 @@ await assertLanguage("document.querySelector('.language-picker a[lang=es]')!==nu
 await navigateLanguage('examples/index.html?lang=es','es','/es/examples/index.html');
 if(errors.length)throw Error('Storage fallback failed: '+errors.join(';'));
 await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:storageBlock.identifier});
-console.log('Language navigation: default, remembered choice, fragment, explicit override, no JavaScript and blocked storage passed');
+console.log('Language navigation: default, native paths, fragment, explicit override, no JavaScript and blocked storage passed');
 await call('Runtime.evaluate',{expression:"const blocked=document.createElement('script');blocked.textContent='window.__injected=true';document.body.append(blocked);"});await sleep(100);
 let result=await call('Runtime.evaluate',{expression:"window.__injected!==true && window.__policyEvents.some(d=>d.startsWith('script-src'))",returnByValue:true});if(!result.result.value)throw Error('Inline script policy did not block execution.');
 await call('Runtime.evaluate',{expression:"fetch('https://example.invalid/should-not-be-sent').catch(()=>{});"});await sleep(100);result=await call('Runtime.evaluate',{expression:"window.__policyEvents.includes('connect-src')",returnByValue:true});if(!result.result.value)throw Error('Connection policy did not block the request.');
