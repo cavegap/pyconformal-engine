@@ -50,7 +50,7 @@ from pyconformal.mobius import Mobius, chordal_distance
 
 infinity = complex(float("inf"), 0)
 f = Mobius.from_three_points((1, 1j, -1), (0, 1, infinity))
-z = .2 + .3j
+z = 0.2 + 0.3j
 print(f(z), f.derivative(z))
 print(chordal_distance(f.inverse()(f(z)), z))
 ```
