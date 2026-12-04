@@ -121,7 +121,7 @@ def main() -> None:
         "paths": paths,
     }
     output = json.dumps(metadata, indent=2) + "\n"
-    (ROOT / "examples" / "lunar-thesis-outlines.json").write_text(output, encoding="utf-8")
+    (ROOT / "examples/assets/data/lunar-thesis-outlines.json").write_text(output, encoding="utf-8")
     print(f"21 outlines recovered. Residuals: {comparison}. Registration: {registration}")
 
 

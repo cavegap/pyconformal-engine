@@ -70,7 +70,7 @@ def main() -> None:
         ax.set_aspect("equal")
         for spine in ax.spines.values():
             spine.set_color("#c1d2d5")
-    fig.savefig(Path(__file__).with_suffix(".png"), dpi=180)
+    fig.savefig((Path(__file__).parent / "assets/images/schwarz_christoffel_square.png"), dpi=180)
     plt.close(fig)
 
 

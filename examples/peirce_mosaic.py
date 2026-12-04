@@ -52,7 +52,9 @@ def local_scale(longitude: FloatGrid, latitude: FloatGrid) -> FloatGrid:
 def main() -> None:
     """Generate the labeled lunar map and its linear-scale panel."""
     path = Path(__file__)
-    mosaic = np.asarray(plt.imread(path.with_name("lunar-global-wac.jpg")), dtype=np.float64)
+    mosaic = np.asarray(
+        plt.imread(path.parent / "assets/images/lunar-global-wac.jpg"), dtype=np.float64
+    )
     if mosaic.shape != (900, 1800):
         raise ValueError("Expected the 1800 by 900 global LROC WMS raster.")
     count = 1100
@@ -233,7 +235,7 @@ def main() -> None:
         frameon=False,
         fontsize=9,
     )
-    fig.savefig(path.with_suffix(".png"), dpi=180)
+    fig.savefig((path.parent / "assets/images/peirce_mosaic.png"), dpi=180)
     plt.close(fig)
 
 

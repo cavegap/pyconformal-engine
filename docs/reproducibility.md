@@ -43,12 +43,17 @@ on the path and uses the supplied thesis PDF.
 
 ## Keep the HTML dependencies together
 
+Resource names in the table are grouped under examples/assets/js/ and examples/assets/images/. Copy the complete examples folder; do not flatten these subfolders. Shared interface files are supplied by the complete site build.
+
 Open [the gallery](../examples/index.html) from a complete checkout.
 
 | Page | Local dependencies beyond its HTML |
 | --- | --- |
 | Group P, square, Cayley, exponential, object reveal | None for the interactive drawing |
 | Curves and tangents | `plot-panel.js` |
+| Möbius laboratory | `mobius-model.js`, `mobius-lab.js`, `plot-panel.js` |
+| Sensor sensitivity | `sensor-sensitivity-model.js`, `sensor-sensitivity.js` |
+| Square torus | `riemann-torus-math.js`, `riemann-torus.js` |
 | SC square | `sc-square.js` |
 | SC heat problem | `sc-square.js`, `plot-panel.js` |
 | Lunar thesis tracing | `lunar-thesis-data.js`, `lunar-thesis-globe.jpg`, `lunar-thesis-mercator.jpg`, `lunar-thesis-tile.jpg` |

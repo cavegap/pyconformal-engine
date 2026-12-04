@@ -29,7 +29,7 @@ there. It compresses distant parts of the tracing without crossing a
 branch cut. This comparison is an extension of the thesis, not a claim
 about the transformation in the historical figure.
 
-![The source drawing followed by the same paths under the square and cube maps, with four corresponding points marked](../examples/lunar_thesis_outlines.png)
+![The source drawing followed by the same paths under the square and cube maps, with four corresponding points marked](../examples/assets/images/lunar_thesis_outlines.png)
 
 ## Which map produced the published panel?
 
@@ -51,7 +51,7 @@ blue outline in all panels.
 
 ## The same outlines in Peirce's projection
 
-![The recovered outlines on the global LROC mosaic and in a detailed view of the traced region](../examples/lunar_thesis_peirce.png)
+![The recovered outlines on the global LROC mosaic and in a detailed view of the traced region](../examples/assets/images/lunar_thesis_peirce.png)
 
 We aligned the top-center map frame highlighted in Figure 4.4 with
 the LROC mosaic. The archived raster and Figure 4.5 share the same
@@ -64,17 +64,14 @@ error has no independent ground-control estimate. [LROC WAC mosaic](https://data
 
 ## Reproduce
 
-The recovered vectors are in `examples/lunar-thesis-outlines.json`.
+The recovered vectors are in `examples/assets/data/lunar-thesis-outlines.json`.
 After installing PyConformal, generate both figures from the repository root:
 
 ```bash
 python examples/lunar_thesis_outlines.py
 ```
 
-Keep `lunar-thesis-data.js`, `lunar-thesis-tile.jpg`, `lunar-thesis-globe.jpg`
-and `lunar-thesis-mercator.jpg` beside the
-interactive HTML file. The page runs offline. Regenerate its data and
-mosaic tile and globe with:
+Keep the complete examples folder with its assets/ subfolders when copying the interactive page. It runs offline. Regenerate the data, mosaic tile and globe with:
 
 ```bash
 python examples/lunar_thesis_outlines.py --interactive

@@ -66,7 +66,9 @@ def pixel_grid(extent: tuple[float, float, float, float], height: int, width: in
 def main() -> None:
     """Render the Mercator crop, cubic image, and local scale."""
     path = Path(__file__)
-    mosaic = np.asarray(plt.imread(path.with_name("lunar-lroc-wac.jpg")), dtype=np.float64)
+    mosaic = np.asarray(
+        plt.imread(path.parent / "assets/images/lunar-lroc-wac.jpg"), dtype=np.float64
+    )
     if mosaic.shape != (520, 800):
         raise ValueError("Expected the 800 by 520 grayscale LROC crop described in the example.")
     source_extent = (0.0, 12.0, 0.0, 6.0)
@@ -172,7 +174,7 @@ def main() -> None:
         ax.spines[["top", "right"]].set_visible(False)
         ax.tick_params(labelsize=8, colors="#375460")
     image.set(xlim=(-520, 1820), ylim=(-280, 2460))
-    fig.savefig(path.with_suffix(".png"), dpi=180)
+    fig.savefig((path.parent / "assets/images/lunar_mercator.png"), dpi=180)
     plt.close(fig)
 
 

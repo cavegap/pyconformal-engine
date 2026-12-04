@@ -11,7 +11,7 @@ from examples.sensor_sensitivity import sensor_sweep
 from scipy.constants import epsilon_0
 from scripts.site_experience import enhance_experiments, gallery_cards, related_experiments
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_balanced_sections_move_adjacent_guide_without_changing_script(tmp_path: Path) -> None:
@@ -66,7 +66,7 @@ def test_browser_formula_against_scipy_over_entire_sweep() -> None:
         pytest.skip("Node.js is needed to compare the browser model with SciPy")
     script = """
 const fs=require('node:fs'),vm=require('node:vm');
-vm.runInThisContext(fs.readFileSync('examples/sensor-sensitivity-model.js','utf8'));
+vm.runInThisContext(fs.readFileSync('examples/assets/js/sensor-sensitivity-model.js','utf8'));
 const M=SensorSensitivityModel;
 const sets=[[1,.1,2,20,3,.25],[.01,.001,1000,1,1,.05],[1000,.001,2,1000,30,.25]];
 console.log(JSON.stringify(sets.map(p=>({p,...M.study(...p)}))));

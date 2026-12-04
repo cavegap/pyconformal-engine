@@ -58,7 +58,7 @@ def main() -> None:
     source.set(title="Source coordinates", xlabel="Re z", ylabel="Im z")
     image.set(title="Cubic image", xlabel="Re w", ylabel="Im w")
     fig.suptitle(r"Lunar example coordinates under $w=z^3$", fontweight="bold")
-    fig.savefig(Path(__file__).with_suffix(".png"), dpi=180)
+    fig.savefig((Path(__file__).parent / "assets/images/lunar_cubic_grid.png"), dpi=180)
     plt.close(fig)
 
 

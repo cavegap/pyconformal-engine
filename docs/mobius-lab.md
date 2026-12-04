@@ -38,7 +38,7 @@ $$
 Regression checks compare the Cayley formula and its derivative, arbitrary triples with infinity, inverse recovery, composition and cross-ratio preservation. A separate Node/Python check compares browser and library evaluations over all three target presets. The plots are sampled and clipped; line segments are broken near infinity rather than joined across the pole.
 
 ```bash
-python -m pytest tests/test_mobius_general.py
+python -m pytest tests/maps/test_mobius_general.py
 ```
 
 ## Reproduce the current configuration

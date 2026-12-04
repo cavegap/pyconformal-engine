@@ -3,6 +3,10 @@
 This log records local development, not published package releases.
 Version-control commits remain the authoritative file history.
 
+## 2026-12-04: repository organization
+
+Separated browser resources by type, grouped tests by domain and rewrote the repository entry guides. Kept interactive HTML entry points stable, updated reproduction paths and aligned the development formatter with CI. This describes local source organization, not a published release.
+
 ## 2026-11-19: integrated animated lunar opening and citations
 
 - Integrated the previously separate animated opening as the public home

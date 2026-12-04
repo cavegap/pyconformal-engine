@@ -41,7 +41,7 @@ properties beyond those short checkpoints. Run `python -m mypy` and
 | §3.4, Fig. 3.17, p. 53 | [SC square](../examples/schwarz-christoffel-square.html) | Check normalization, vertex order and the point at infinity. | [E5](exercises.md#e5-normalizing-the-sc-square) |
 | New boundary problem built on §3.4 | [SC heat problem](../examples/schwarz-christoffel-heat.html) | Pull back a harmonic temperature with varying Dirichlet data on all edges. | [E6](exercises.md#e6-a-second-sc-boundary-problem) |
 | New electronics extensions | [CPW](../examples/coplanar-waveguide.html), [sensor](../examples/coplanar-sensor.html) | Translate elliptic-integral ratios into impedance or capacitance under stated assumptions. | [E7](exercises.md#e7-electronics-and-model-assumptions) |
-| §4.2, Figs. 4.4–4.5, p. 57 | [Lunar crop](../examples/lunar_mercator.png), [tracing sequence](../examples/lunar-thesis-interactive.html) | Separate source coordinates, geographic registration and the additional planar map. | [E8](exercises.md#e8-what-does-local-scale-measure), [E10](exercises.md#e10-audit-the-historical-figure) |
+| §4.2, Figs. 4.4–4.5, p. 57 | [Lunar crop](../examples/assets/images/lunar_mercator.png), [tracing sequence](../examples/lunar-thesis-interactive.html) | Separate source coordinates, geographic registration and the additional planar map. | [E8](exercises.md#e8-what-does-local-scale-measure), [E10](exercises.md#e10-audit-the-historical-figure) |
 | Recommendations, p. 59 | [Unified Peirce atlas](../examples/peirce-atlas.html) | Connect the SC square to both hemispheres, repeated poles, cuts and local scale. | [E9](exercises.md#e9-poles-cuts-and-tile-joins) |
 
 ## How the reconstructions relate to the original figures

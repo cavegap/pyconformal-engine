@@ -33,7 +33,7 @@
     [hidden] { display: none !important; }
     @media (max-width: 900px) { .planes { grid-template-columns: 1fr; } }
   </style>
-<link href="../web/math.css" rel="stylesheet"/><link href="example-guide.css" rel="stylesheet"/></head>
+<link href="../web/math.css" rel="stylesheet"/><link href="assets/css/example-guide.css" rel="stylesheet"/></head>
 <body>
 <main>
 <header>
@@ -87,7 +87,7 @@
 <footer>Figure 4.5, Vega Penagos &amp; Olivero Zapata (2015).
     Lunar imagery credit NASA / GSFC / Arizona State University.</footer>
 <nav aria-label="Example reading route" class="example-route"><a href="index.html">All examples</a><a href="../docs/lunar-thesis-outlines.md">Model and assumptions</a><a href="../docs/reproducibility.md">Reproduce</a><a href="../docs/sources-and-scope.md">Sources and scope</a></nav></main>
-<script src="lunar-thesis-data.js"></script>
+<script src="assets/js/lunar-thesis-data.js"></script>
 <script>
   const byId = (id) => document.getElementById(id);
   const data = window.lunarOutlineData;
@@ -320,21 +320,21 @@
     image.addEventListener("click", (event) => selectFromCanvas(image, imageView, event));
     tile.onload = () => { tileReady = true; render(); };
     tile.onerror = render;
-    tile.src = "lunar-thesis-tile.jpg";
+    tile.src = "assets/images/lunar-thesis-tile.jpg";
     globe.onload = () => { globeReady = true; render(); };
-    globe.onerror = () => { byId("status").textContent = "Keep lunar-thesis-globe.jpg beside this page for the sphere background."; };
-    globe.src = "lunar-thesis-globe.jpg";
+    globe.onerror = () => { byId("status").textContent = "Keep the complete examples folder, including its assets subfolders."; };
+    globe.src = "assets/images/lunar-thesis-globe.jpg";
     mercator.onload = () => { mercatorReady = true; render(); };
-    mercator.onerror = () => { byId("status").textContent = "Keep lunar-thesis-mercator.jpg beside this page for the Mercator background."; };
-    mercator.src = "lunar-thesis-mercator.jpg";
+    mercator.onerror = () => { byId("status").textContent = "Keep the complete examples folder, including its assets subfolders."; };
+    mercator.src = "assets/images/lunar-thesis-mercator.jpg";
     const resize = new ResizeObserver(render);
     resize.observe(source);
     resize.observe(image);
     resize.observe(sphere);
     render();
   } else {
-    byId("status").textContent = "Keep lunar-thesis-data.js and lunar-thesis-tile.jpg beside this page.";
+    byId("status").textContent = "Keep the complete examples folder, including its assets subfolders.";
   }
 </script>
 </body>
-<script src="example-guide.js"></script></html>
+<script src="assets/js/example-guide.js"></script></html>

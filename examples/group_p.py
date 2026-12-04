@@ -66,7 +66,7 @@ def main() -> None:
             spine.set_color("#d0d8e2")
 
     axes[0].set_ylabel("Imaginary", fontsize=8)
-    output = Path(__file__).with_suffix(".png")
+    output = Path(__file__).parent / "assets/images/group_p.png"
     fig.savefig(output, dpi=160)
     plt.close(fig)
 

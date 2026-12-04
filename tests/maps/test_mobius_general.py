@@ -88,12 +88,12 @@ def test_browser_model_against_python() -> None:
     node = shutil.which("node")
     if not node:
         pytest.skip("Node.js is required for the browser model check")
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     sources = [[[1, 0], [0, 1], [-1, 0]], [None, [1, 0], [0, 1]], [[0, 0], None, [1, 0]]]
     points = [[x, y] for x in [-2, -0.5, 0, 0.2, 1, 2] for y in [-1, 0, 0.3, 1]]
     script = """
 const fs=require('node:fs'),vm=require('node:vm');
-vm.runInThisContext(fs.readFileSync('examples/mobius-model.js','utf8'));
+vm.runInThisContext(fs.readFileSync('examples/assets/js/mobius-model.js','utf8'));
 const data=JSON.parse(fs.readFileSync(0,'utf8'));
 const targets=[[[0,0],[1,0],null],[[1,0],[0,1],[-1,0]],
  [[-1,-.5],[1,-.5],[0,1]],[null,[1,0],[0,1]],[[1,0],null,[0,1]]];

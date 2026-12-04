@@ -6,11 +6,11 @@ This example follows the method in §4.2 of Vega Penagos & Olivero Zapata
 views. The scale plot measures the additional stretching from cubing
 relative to the normalized Mercator plane.
 
-![Mercator crop, local scale, and cubic image with Aristarchus, Kepler, and Copernicus labeled](../examples/lunar_mercator.png)
+![Mercator crop, local scale, and cubic image with Aristarchus, Kepler, and Copernicus labeled](../examples/assets/images/lunar_mercator.png)
 
 ## Image source and registration
 
-The supplied `examples/lunar-lroc-wac.jpg` is a grayscale image requested
+The supplied `examples/assets/images/lunar-lroc-wac.jpg` is a grayscale image requested
 from the ASU LROC WMS, layer `luna_wac_global`. The geographic image
 covers longitudes 55° W to 15° W and latitudes 2° N to 28° N at 800 by
 520 pixels. The WMS request uses an east-positive WGS84-style axis

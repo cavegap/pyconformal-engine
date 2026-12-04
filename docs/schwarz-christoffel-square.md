@@ -12,15 +12,14 @@ The [electrostatics mode](square-electrostatics.md) uses this map to solve
 a two-dimensional electrode problem.
 The [thermal example](square-heat.md) adds a separate Dirichlet problem
 with varying temperatures on all four square edges. Both browser pages
-load the shared `examples/sc-square.js` numerical kernel; keep that file
-beside the HTML pages. The [thesis companion](thesis-guide.md) links the
+load the shared `examples/assets/js/sc-square.js` numerical kernel; retain its assets/js/ location when copying the examples. The [thesis companion](thesis-guide.md) links the
 map to exercises and the original argument.
 
 | Source | −1 | 0 | 1 | ∞ |
 | --- | --- | --- | --- | --- |
 | Image | −1 + i | −1 − i | 1 − i | 1 + i |
 
-![Upper half-plane grid and its image in the square. The colored corners are labeled by prevertex.](../examples/schwarz_christoffel_square.png)
+![Upper half-plane grid and its image in the square. The colored corners are labeled by prevertex.](../examples/assets/images/schwarz_christoffel_square.png)
 
 The source plot shows a finite window of the upper half-plane. The grid
 therefore covers only part of the square, while all four corners are marked.
@@ -56,7 +55,7 @@ from the repository root after installing `.[dev]`.
 
 ```bash
 python examples/schwarz_christoffel_square.py
-python -m pytest tests/test_exponential_and_sc_square.py
+python -m pytest tests/maps/test_exponential_and_sc_square.py
 ```
 
 To evaluate a point directly, use the Python API.

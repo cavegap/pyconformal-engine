@@ -45,7 +45,7 @@ potential under grid refinement, away from the ideal electrode edges.
 | 80 | 3.15e−5 V |
 
 ```bash
-python -m pytest tests/test_square_electrostatics.py
+python -m pytest tests/sc/test_square_electrostatics.py
 ```
 
 ```python

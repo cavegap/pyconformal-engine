@@ -62,7 +62,7 @@ coverage.xml
 # Documentation builds
 docs/_build/
 docs/_autosummary/
-site/
+/site/
 
 # Editors and IDEs
 .vscode/
@@ -83,3 +83,6 @@ desktop.ini
 # Generated figures (regenerable from notebooks/examples)
 examples/output/
 notebooks/output/
+
+# Local benchmark output
+.benchmarks/

@@ -104,7 +104,7 @@ def render() -> None:
         fontsize=8.5,
         linespacing=1.6,
     )
-    fig.savefig(Path(__file__).with_suffix(".png"), dpi=180)
+    fig.savefig((Path(__file__).parent / "assets/images/peirce_hemisphere.png"), dpi=180)
     plt.close(fig)
 
 

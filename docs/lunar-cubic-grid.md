@@ -8,7 +8,7 @@ in a lunar Mercator example. The accompanying Maple archive contains
 stated in the text and caption. The [recovered vector outlines](lunar-thesis-outlines.md)
 show that the image panel in Figure 4.5 was plotted with the square map.
 
-![Labeled source rectangle and its cubic image. O, A, B, and C identify corresponding corners.](../examples/lunar_cubic_grid.png)
+![Labeled source rectangle and its cubic image. O, A, B, and C identify corresponding corners.](../examples/assets/images/lunar_cubic_grid.png)
 
 The lines sample the thesis coordinates at unit spacing in both
 directions. Both panels use equal axis scales within each plot.

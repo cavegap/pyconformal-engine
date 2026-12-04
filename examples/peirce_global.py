@@ -112,7 +112,7 @@ def render() -> None:
         frameon=False,
         fontsize=9,
     )
-    fig.savefig(Path(__file__).with_suffix(".png"), dpi=180)
+    fig.savefig((Path(__file__).parent / "assets/images/peirce_global.png"), dpi=180)
     plt.close(fig)
 
 

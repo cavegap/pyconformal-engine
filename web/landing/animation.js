@@ -172,5 +172,5 @@
     ready = true; draw(); schedule();
   };
   image.onerror = () => { document.getElementById('load-error').hidden = false; motion.disabled = true; readout.textContent = 'Static preview'; };
-  controls(); image.src = 'examples/lunar-global-wac.jpg';
+  controls(); image.src = 'examples/assets/images/lunar-global-wac.jpg';
 })();

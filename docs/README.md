@@ -1,44 +1,55 @@
 # Documentation
 
-Start with [the thesis companion](thesis-guide.md) and open the
-[offline visual gallery](../examples/index.html). The guide pairs thesis
-pages with runnable examples and distinguishes historical reconstructions
-from new extensions.
+Choose a mathematical topic or a reproduction task. These are editable source notes; the website builds an English and Spanish edition from them.
 
-Read the [notation and normalization guide](notation.md) and the
-[security and publication boundaries](site-security.md).
+## Start with the conventions
 
-## Reader route
+[Notation, domains and normalization](notation.md)
 
-1. [Read with the thesis](thesis-guide.md): concepts, notation and figure references.
-2. [Try ten exercises](exercises.md): predictions, calculations and visual checks.
-3. [Compare worked checkpoints](exercise-solutions.md): answers kept separate.
-4. [Reproduce the results](reproducibility.md): installation, assets and commands.
-5. [Choose future work](future-work.md): questions and independent validation.
+[Local and global behavior](local-and-global.md)
 
-Run `python examples/reader_checks.py` after installing the local package.
-These files can be read directly on GitHub or in a Markdown viewer.
+[Thesis companion](thesis-guide.md)
 
-## Mapping and application notes
+[Sources and scope](sources-and-scope.md)
 
-| Topic | Notes |
-| --- | --- |
-| Fixed SC square | [Map and normalization](schwarz-christoffel-square.md) |
-| Boundary problems | [Electrostatics](square-electrostatics.md), [steady heat](square-heat.md) |
-| Electronics | [Coplanar waveguide](coplanar-waveguide.md), [capacitive sensor](coplanar-sensor.md) |
-| Lunar objects | [Cubic grid](lunar-cubic-grid.md), [Mercator raster](lunar-mercator.md), [archival tracing](lunar-thesis-outlines.md) |
-| Peirce | [Hemisphere](peirce-hemisphere.md), [global graticule](peirce-global.md), [mosaic and scale](peirce-mosaic.md), [unified atlas](peirce-atlas.md) |
-| Planning | [Applications roadmap](applications-roadmap.md), [full roadmap](../ROADMAP.md), [development log](development-log.md) |
+## Models and applications
 
-The [original thesis](../thesis/) supplies academic attribution. The
-[root README](../README.md) documents installation and project status.
-The [public gallery and companion](https://cavegap.github.io/pyconformal-engine/)
-are built from these sources with a lightweight static renderer. See
-[publication and preview instructions](publishing.md). A larger Sphinx
-API reference remains future work.
+[Möbius maps and inverse checks](mobius-lab.md)
 
-## Sources and scope
+[Fixed Schwarz–Christoffel square](schwarz-christoffel-square.md)
 
-Read [Sources and scope](sources-and-scope.md) for the thesis and 2016 Peirce reference,
-model assumptions, lunar data attribution and the distinction between reconstruction,
-software extension and research proposals.
+[Electrostatics](square-electrostatics.md)
+
+[Steady heat](square-heat.md)
+
+[Coplanar waveguide](coplanar-waveguide.md)
+
+[Capacitive sensor and sensitivity](coplanar-sensor.md)
+
+[Lunar tracing](lunar-thesis-outlines.md)
+
+[Mercator raster](lunar-mercator.md)
+
+[Peirce atlas](peirce-atlas.md)
+
+[Global Peirce geometry](peirce-global.md)
+
+[Lunar mosaic and scale](peirce-mosaic.md)
+
+## Reproduce and contribute
+
+[Reproduction guide](reproducibility.md)
+
+[Reader exercises](exercises.md)
+
+[Reference solutions](exercise-solutions.md)
+
+[Website build and publication](publishing.md)
+
+[Site policy](site-security.md)
+
+[Contribution guide](https://github.com/cavegap/pyconformal-engine/blob/main/CONTRIBUTING.md)
+
+[Development log](development-log.md)
+
+[Future work](future-work.md)
