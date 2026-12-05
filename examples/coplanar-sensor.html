@@ -64,8 +64,8 @@
 <label><input checked="" id="show-field" type="checkbox"/> Show field lines</label>
 </div>
 <canvas aria-label="Electric field lines curve from the right electrode at 1 volt to the left at 0 volts, above and below the two strips." id="section" role="img"></canvas>
-<small id="dimensions"></small>
-</figure></div><aside aria-label="Controls and readings" class="parameter-rail"><section class="parameter-controls"><h2>Controls</h2><div class="controls">
+<small id="dimensions" aria-label="Cross-section dimensions"></small>
+</figure><p class="window-note">The frame uses x/b and y/b, with b = g/2 + wₜ. Physical dimensions are entered in mm. Field curves show electric-field direction, not a transformed Cartesian grid.</p></div><aside aria-label="Controls and readings" class="parameter-rail"><section class="parameter-controls"><h2>Controls</h2><div class="controls">
 <label>Electrode width (mm) <input id="width" max="1000" min=".001" step="any" type="number" value="1"/></label>
 <label>Gap between electrodes (mm) <input id="gap" max="1000" min=".001" step="any" type="number" value=".25"/></label>
 <label>Electrode length (mm) <input id="length" max="1000" min=".001" step="any" type="number" value="20"/></label>
@@ -79,7 +79,7 @@
     estimate uses the two-dimensional solution and omits longitudinal end
     effects. <a href="../docs/coplanar-sensor.md">Model and numerical verification</a>.</footer>
 <nav aria-label="Example reading route" class="example-route"><a href="index.html">All examples</a><a href="../docs/coplanar-sensor.md">Model and assumptions</a><a href="../docs/reproducibility.md">Reproduce</a><a href="../docs/sources-and-scope.md">Sources and scope</a></nav></main>
-<script>
+<script src="assets/js/plot-panel.js"></script><script>
   const byId = (id) => document.getElementById(id);
   const controls = ["width", "gap", "length", "permittivity"].map(byId);
   const canvas = byId("section");
@@ -217,6 +217,7 @@
     dimension(-1, -k, "w");
     dimension(-k, k, "g");
     dimension(k, 1, "w");
+    plotCoordinates(canvas,[-1.46,1.46,-yLimit,yLimit],project,['x/b','y/b']);
   }
 
   function render() {

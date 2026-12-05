@@ -130,9 +130,10 @@
     square.dataset.x = String(point[0]); square.dataset.y = String(point[1]);
   }
   function controls() {
-    motion.textContent = paused ? 'Play animation  ▷' : 'Pause animation  Ⅱ';
+    motion.textContent = paused ? '▶' : 'Ⅱ';
     motion.setAttribute('aria-pressed', String(paused));
     motion.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+    motion.title = paused ? 'Play animation' : 'Pause animation';
   }
   function tick(now) {
     request = 0;

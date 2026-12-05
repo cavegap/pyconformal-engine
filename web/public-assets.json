@@ -134,5 +134,11 @@
   "docs/mobius-lab.md",
   "examples/assets/js/gallery-search.js",
   "examples/assets/css/gallery-search.css",
-  "examples/assets/images/readme-overview.png"
+  "examples/assets/images/readme-overview.png",
+  "examples/assets/css/square-heat.css",
+  "examples/assets/js/square-heat.js",
+  "web/landing/hero-previews.js",
+  "web/landing/hero-ceramic-mosaic.webp",
+  "web/landing/hero-heat-transfer.webp",
+  "web/landing/thermal-source.js"
 ]

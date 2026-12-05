@@ -35,11 +35,8 @@
   const circle=Array.from({length:361},(_,j)=>[Math.cos(j*Math.PI/180),Math.sin(j*Math.PI/180)]);
   function render() {
     const left=plotPanel($('source'),bounds),right=plotPanel($('image'),targetBounds);panels=[left,right];
-    left.grid(1);right.grid(1);
-    for(const [panel,b,variable] of [[left,bounds,'z'],[right,targetBounds,'w']]) {
-      panel.label('Re '+variable,[b[1],0],-42,18);panel.label('Im '+variable,[0,b[3]],8,4);
-      for(const tick of [-2,2]) {panel.label(String(tick),[tick,0],-5,18);panel.label(String(tick),[0,tick],8,4);}
-    }
+    plotCoordinates($('source'),bounds,left.project,['x','y']);
+    plotCoordinates($('image'),targetBounds,right.project,['u','v']);
     try {
       if(inputs.some(e=>e.value===''||!Number.isFinite(Number(e.value))||Number(e.value)<Number(e.min)||Number(e.value)>Number(e.max)))throw Error('input');
       current=data();

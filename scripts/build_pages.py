@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import unquote, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 import markdown
 from latex2mathml.converter import convert
@@ -32,6 +32,26 @@ POLICY = (
     "frame-src 'none'; worker-src 'none'; media-src 'none'; "
     "base-uri 'none'; form-action 'none'"
 )
+
+
+def version_assets(content: str, page: Path, output: Path) -> str:
+    """Refresh local CSS and JavaScript URLs when their published bytes change."""
+
+    def replace(match: re.Match[str]) -> str:
+        prefix, value = match.groups()
+        parts = urlsplit(html.unescape(value))
+        if parts.scheme or parts.netloc or Path(parts.path).suffix not in {".css", ".js"}:
+            return match[0]
+        asset = (page.parent / unquote(parts.path)).resolve()
+        if not asset.is_relative_to(output.resolve()) or not asset.is_file():
+            return match[0]
+        digest = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+        query = [(key, item) for key, item in parse_qsl(parts.query) if key != "v"]
+        query.append(("v", digest))
+        url = urlunsplit(parts._replace(query=urlencode(query)))
+        return prefix + html.escape(url, quote=True) + '"'
+
+    return re.sub(r'((?:href|src)=")([^"]+)"', replace, content)
 
 
 def mathml(tex: str, display: bool = False) -> str:
@@ -565,6 +585,7 @@ def build(root: Path = ROOT) -> Path:
                     ".css",
                     ".js",
                     ".jpg",
+                    ".webp",
                     ".svg",
                     ".json",
                     ".bib",
@@ -620,7 +641,9 @@ def build(root: Path = ROOT) -> Path:
             editions(staging, root)
         for page in staging.rglob("*.html"):
             page.write_text(
-                harden_page(page.read_text(encoding="utf-8"), page, staging),
+                version_assets(
+                    harden_page(page.read_text(encoding="utf-8"), page, staging), page, staging
+                ),
                 encoding="utf-8",
             )
         audit_publication(staging)

@@ -12,7 +12,7 @@ const child=spawn(browser,flags,{windowsHide:true});let stderr='',ws;
 child.stderr.on('data',b=>stderr+=b.toString());
 child.on('error',error=>{stderr+=error.message;});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
 const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),relative=decodeURIComponent(url.pathname),file=path.resolve(site,'.'+relative+(relative.endsWith('/')?'index.html':''));if(!file.startsWith(site+path.sep))throw Error('Forbidden path');if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return;}const body=fs.readFileSync(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(req.method==='HEAD'?undefined:body);}catch{res.writeHead(404);res.end();}});
 const routeMap={landing:'index.html','landing-reduced':'index.html',gallery:'examples/index.html','sources-doc':'docs/sources-and-scope.html','exercise-doc':'docs/exercises.html',notation:'docs/notation.html'};
 const tests={
@@ -98,6 +98,56 @@ clear.click();check(visible().length===15&&!new URL(location.href).searchParams.
 `,
 'sources-doc':`check(document.querySelector('a[href="https://doi.org/10.18273/revint.v34n1-2016002"]'),'mentor reference');check(document.querySelector('.table-scroll'),'scope comparison');`,
 'landing':`
+
+check(document.querySelector('[data-scene=maps]').getAttribute('aria-pressed')==='true','lunar map is the first preview');
+document.querySelector('[data-scene=shapes]').click();
+const shapeResult=document.getElementById('hero-image'),shapeSource=document.getElementById('hero-source'),shapeAngle=document.getElementById('hero-angle'),shapeMotion=document.getElementById('hero-shape-motion');
+shapeSource.scrollIntoView({block:'center'});
+for(let i=0;i<80&&shapeResult.dataset.texture!=='true';i++)await new Promise(r=>setTimeout(r,50));
+check(shapeResult.dataset.texture==='true','ceramic texture loaded and mapped');
+const angleBefore=shapeAngle.value;await new Promise(r=>setTimeout(r,400));check(shapeAngle.value!==angleBefore,'shape preview animates');
+shapeMotion.click();const stoppedAngle=shapeAngle.value;await new Promise(r=>setTimeout(r,240));check(shapeAngle.value===stoppedAngle,'shape preview pauses');
+const fixedSource=shapeSource.toDataURL(),gridContext=shapeResult.getContext('2d'),originalGridLine=gridContext.lineTo,gridVertices=[];
+gridContext.lineTo=function(x,y){gridVertices.push([x,y]);return originalGridLine.call(this,x,y);};
+for(const [amount,x,y] of [[0,.65,.22],[50,.51205,.253],[100,.3741,.286]]){
+ gridVertices.length=0;shapeAngle.value=String(amount);shapeAngle.dispatchEvent(new Event('input',{bubbles:true}));
+ check(Math.abs(Number(shapeResult.dataset.x)-x)<1e-12&&Math.abs(Number(shapeResult.dataset.y)-y)<1e-12,'morph endpoint and intermediate point correspond');
+ check(shapeSource.toDataURL()===fixedSource,'original texture remains fixed throughout the morph');
+ const t=amount/100,gx=(1-t)*.35+t*.0325,gy=(1-t)*.3+t*.21,scale=340/2.6;
+ check(gridVertices.some(p=>Math.hypot(p[0]-(200+(gx-.65)*scale),p[1]-(200-gy*scale))<1e-8),'drawn grid follows the same map at intermediate and final states');
+}
+gridContext.lineTo=originalGridLine;
+check(Number(shapeResult.dataset.progress)===1,'full square transformation reached');
+check(document.querySelectorAll('.hero-point-details dd').length===3,'A B and P have live coordinate descriptions');
+document.querySelector('[data-scene=fields]').click();
+const heatPreview=document.getElementById('hero-heat'),fieldU=document.getElementById('hero-field-u'),fieldMotion=document.getElementById('hero-field-motion');heatPreview.scrollIntoView({block:'center'});
+for(let i=0;i<80&&heatPreview.dataset.material!=='true';i++)await new Promise(r=>setTimeout(r,50));
+check(heatPreview.dataset.material==='true','realistic plate illustration loaded');
+const initialQ=heatPreview.dataset.qy;
+const flowBefore=heatPreview.dataset.flowPhase;await new Promise(r=>setTimeout(r,400));check(heatPreview.dataset.flowPhase!==flowBefore,'thermal flow direction animates');
+check(heatPreview.dataset.qy!==initialQ,'Q moves independently along an isotherm');
+check(Math.abs(Number(heatPreview.dataset.qTemperature)-50)<1e-8,'Q remains at 50 degrees');
+check(Math.abs(Number(heatPreview.dataset.temperature)-(60-40*Number(heatPreview.dataset.u)))<1e-12,'animated temperature agrees with the model');
+fieldMotion.click();const stoppedFlow=heatPreview.dataset.flowPhase;await new Promise(r=>setTimeout(r,240));check(heatPreview.dataset.flowPhase===stoppedFlow,'thermal preview pauses');
+let lastTemperature=Infinity;
+for(const progress of [0,25,50,75,100]){
+ fieldU.value=String(progress);fieldU.dispatchEvent(new Event('input',{bubbles:true}));
+ const u=Number(heatPreview.dataset.u),v=Number(heatPreview.dataset.v),T=Number(heatPreview.dataset.temperature),sourceField=document.getElementById('hero-heat-source');
+ const z=[Number(sourceField.dataset.x),Number(sourceField.dataset.y)],mapped=SCSquare.map(z);
+ check(Math.hypot(mapped[0]-u,mapped[1]-v)<1e-10,'source P maps to the displayed plate point P prime');
+ check(Math.abs(Number(sourceField.dataset.temperature)-T)<1e-8,'the two domains retain the same selected temperature');
+ const qImage=SCSquare.map([Number(sourceField.dataset.qx),Number(sourceField.dataset.qy)]);
+ check(Math.hypot(qImage[0]-Number(heatPreview.dataset.qx),qImage[1]-Number(heatPreview.dataset.qy))<1e-10,'Q maps to Q prime');
+ check(Math.abs(Number(sourceField.dataset.qTemperature)-50)<1e-8&&Math.abs(Number(heatPreview.dataset.qTemperature)-50)<1e-8,'Q pair has constant matching temperature');
+ check(Math.abs(v)<1e-12&&Math.abs(u-(-1+2*progress/100))<1e-12,'probe follows the heater-to-sink streamline');
+ check(T<lastTemperature,'probe temperature decreases in the flow direction');lastTemperature=T;
+ if(progress===0)check(T===100,'heater boundary is 100 degrees');if(progress===50)check(T===60,'streamline midpoint is 60 degrees');if(progress===100)check(T===20,'heat sink boundary is 20 degrees');
+}
+check(document.querySelector('.hero-heat-key'),'heat-flow and isotherm legend visible');
+const thermalCenter=HeroThermalSource.locate(.5);check(Math.hypot(thermalCenter.z[0],thermalCenter.z[1]-1)<1e-10,'SC reference i corresponds to the plate center');
+check(document.querySelector('.hero-field-equation').textContent.includes('T(S(z))'),'temperature pullback stated');
+check(document.querySelector('#hero-fields .hero-material-credit'),'illustrative model distinguished from measurements');
+document.querySelector('[data-scene=maps]').click();check(!document.getElementById('hero-maps').hidden&&!document.getElementById('experiment-caption').hidden,'return to the lunar scene');scrollTo(0,0);
 if(innerWidth>=1200){const fitTitle=document.getElementById('about-title'),fitRange=document.createRange();fitRange.selectNodeContents(fitTitle);check(fitRange.getClientRects().length===1,'About heading fits its wide panel on one line');}
 check(document.querySelectorAll('.purpose-card .route-art').length===4,'four illustrated routes');
 check(document.querySelector('.about-credit').textContent.includes('Cesar A. Vega Penagos'),'preferred author name');
@@ -189,6 +239,14 @@ console.log('Drawn globe-to-Peirce marker error:',correspondenceError);
 for(const item of document.querySelectorAll('.grid-key span')){check(item.getBoundingClientRect().right<=document.querySelector('.grid-key').getBoundingClientRect().right+1,'legend fits translated labels');}
 check(!document.querySelector('a[href*="127.0.0.1"]'),"no preview links");check(document.querySelectorAll("a[download]").length===6,"six citation downloads");scrollTo(0,0);`,
 'landing-reduced':`
+for(const [name,inputId,buttonId] of [['shapes','hero-angle','hero-shape-motion'],['fields','hero-field-u','hero-field-motion']]){
+ document.querySelector('[data-scene='+name+']').click();
+ const input=document.getElementById(inputId),motion=document.getElementById(buttonId);input.scrollIntoView({block:'center'});
+ check(motion.getAttribute('aria-pressed')==='true','material preview respects reduced motion');
+ const before=input.value;await new Promise(r=>setTimeout(r,300));check(input.value===before,'reduced motion prevents material autoplay');
+ motion.click();await new Promise(r=>setTimeout(r,400));check(input.value!==before,'material preview plays after explicit input');motion.click();
+}
+document.querySelector('[data-scene=maps]').click();scrollTo(0,0);
 check([...document.querySelectorAll('.route-art *')].every(e=>getComputedStyle(e).animationName==='none'),'route previews respect reduced motion');
 const globe=document.getElementById('globe'),button=document.getElementById('motion');
 await new Promise(r=>setTimeout(r,300));check(globe.dataset.longitude,'static globe rendered');
@@ -233,9 +291,41 @@ const frozen=JSON.stringify(points);simulate('pointerdown',2,2);check(!dragging&
 source.setPointerCapture=capture;$('reset').click();
 `,
 'conformal-angle':`
+const hName=L('Neighborhood h','Entorno h');
+byId('neighborhood').value=.35;render();
+check(PyConformalLab.rows().some(([name,value])=>name===hName&&value==='0.35'),'neighborhood record has one stable label and one current value');
+check(PyConformalLab.report().includes(hName+': 0.35'),'report explains h without duplicating its live value in the label');
+byId('neighborhood').value=.2;render();
+check(PyConformalLab.rows().some(([name,value])=>name===hName&&value==='0.2'),'changing h preserves the parameter key for comparison');
+check(document.querySelector('.study-question p').textContent.includes('z₀'),'question names the intersection actually shown');
 byId('opening').value=60;byId('real').value=.5;byId('imag').value=.5;render();
 check(Math.abs(lastState.scale-Math.sqrt(2))<1e-12,'derivative scale');
 check(Math.abs(lastState.imageOpening-60)<1e-10,'opening preserved');
+const gridPanel=window.plotPanel,gridPaths={source:[],image:[]},axisNames={source:[],image:[]};
+window.plotPanel=(canvas,bounds)=>{
+ const panel=gridPanel(canvas,bounds),line=panel.line,fill=panel.ctx.fillText;
+ panel.line=(points,...args)=>{if(points.length===121)gridPaths[canvas.id].push(points);return line(points,...args);};
+ panel.ctx.fillText=function(text,...args){axisNames[canvas.id].push(String(text));return fill.call(this,text,...args);};return panel;
+};
+for(const [name,point] of [['square',[.45,.3]],['exp',[.45,.3]],['rotation',[.45,.3]],['square',[0,0]]]){
+ gridPaths.source=[];gridPaths.image=[];axisNames.source=[];axisNames.image=[];
+ byId('map').value=name;byId('real').value=point[0];byId('imag').value=point[1];render();
+ check(gridPaths.source.length>=4&&gridPaths.source.length===gridPaths.image.length,'both panels show the same sampled source grid '+JSON.stringify({name,source:gridPaths.source.length,image:gridPaths.image.length}));
+ let curved=false;
+ for(let j=0;j<gridPaths.source.length;j++){
+  const source=gridPaths.source[j],image=gridPaths.image[j];
+  for(let k=0;k<source.length;k++){
+   const [x,y]=source[k],expected=name==='square'?[x*x-y*y,2*x*y]:name==='exp'?[Math.exp(x)*Math.cos(y),Math.exp(x)*Math.sin(y)]:[.5*x-Math.sqrt(3)/2*y,Math.sqrt(3)/2*x+.5*y];
+   check(Math.hypot(image[k][0]-expected[0],image[k][1]-expected[1])<1e-12,'drawn image grid obeys the selected map');
+  }
+  const [a,m,b]=[image[0],image[60],image[120]],cross=(b[0]-a[0])*(m[1]-a[1])-(b[1]-a[1])*(m[0]-a[0]);
+  if(Math.abs(cross)>1e-8)curved=true;
+ }
+ check(curved===(name!=='rotation'),'nonlinear grids bend and rotation grid remains straight');
+ check(axisNames.source.includes('x')&&axisNames.source.includes('y')&&axisNames.image.includes('u')&&axisNames.image.includes('v'),'coordinate names distinguish z and w planes');
+ for(const id of ['source','image'])check(axisNames[id].filter(value=>Number.isFinite(Number(value))).length>=3,'coordinate frame has numeric ticks');
+}
+window.plotPanel=gridPanel;byId('map').value='square';byId('real').value=.5;byId('imag').value=.5;render();
 const originalPanel=window.plotPanel,arrows=[];
 window.plotPanel=(canvas,bounds)=>{const panel=originalPanel(canvas,bounds),arrow=panel.arrow;panel.arrow=(a,b,color)=>{arrows.push({id:canvas.id,a,b});arrow(a,b,color);};return panel;};
 render();check(arrows.length===4,'four tangent arrows');
@@ -280,7 +370,33 @@ for(const sign of [65,-65,0,150,-150]){
 }
 window.plotPanel=basePanel;byId('reset').click();
 `,
-'schwarz-christoffel-heat':`$('center').click();check(Math.abs(state.T-60)<1e-10,'center temperature');$('corner').click();check(state.T===100,'hot corner');set(-1,0);check(state.T===20,'cold corner');$('reset').click();check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');const c=$('image').getContext('2d'),fill=c.fillText;let labels=[];c.fillText=function(t,x,y,...args){labels.push({t,x,y});return fill.call(this,t,x,y,...args);};$('corner').click();c.fillText=fill;const P=labels.find(p=>p.t==='P′'),hot=labels.find(p=>p.t==='100°');check(P&&hot&&Math.hypot(P.x-hot.x,P.y-hot.y)>20,'corner temperature and selected point separated');$('reset').click();`,
+'schwarz-christoffel-heat':`
+const thermal=document.getElementById('thermal-workspace');
+for(const id of ['source','image']){
+ const plot=document.getElementById(id),scale=document.getElementById(id+'-scale');
+ check(thermal.contains(scale)&&scale.closest('figure')===plot.closest('figure'),'scale belongs to its own thermal plot');
+ const gap=scale.getBoundingClientRect().top-plot.getBoundingClientRect().bottom;
+ check(gap>=0&&gap<=12,'scale immediately follows plot');
+ const ctx=scale.getContext('2d'),density=scale.width/scale.clientWidth,left=32,right=scale.clientWidth-32;
+ for(const [fraction,expected] of [[0,[36,83,166]],[.5,[238,243,223]],[1,[196,62,36]]]){
+  const x=fraction===0?left+1:fraction===1?right-2:(left+right)/2,actual=[...ctx.getImageData(Math.round(x*density),36*density,1,1).data].slice(0,3);
+  check(actual.every((v,i)=>Math.abs(v-expected[i])<4),'thermal scale keeps fixed physical colors '+JSON.stringify({actual,expected,fraction,width:scale.clientWidth,density}));
+ }
+}
+for(const [button,value] of [['center',60],['corner',100]]){
+ document.getElementById(button).click();
+ check(document.getElementById('temperature-value').textContent===value.toFixed(3)+' °C','temperature readout follows reference case');
+ check(['source-scale','image-scale'].every(id=>Number(document.getElementById(id).dataset.temperature)===value),'both scale markers follow the same temperature');
+}
+const originalScale=paintTemperatureScale,scalePaints=[];
+let thermalExport;
+try{paintTemperatureScale=(ctx,w,T,top)=>{scalePaints.push({canvas:ctx.canvas,T});return originalScale(ctx,w,T,top);};thermalExport=PyConformalCase.figure();}finally{paintTemperatureScale=originalScale;}
+check(thermalExport.length===1&&thermalExport[0].width>thermalExport[0].height,'paired thermal figure exports as one undistorted composition');
+check(scalePaints.filter(p=>p.canvas===thermalExport[0]&&p.T===100).length===2,'PNG composition contains both temperature scales');
+check(PyConformalLab.report().includes('20–100 °C'),'study report retains the fixed scale');
+if(innerWidth<=760){const panel=document.querySelector('.parameter-controls');check(panel.scrollHeight<=panel.clientHeight+1,'thermal controls avoid nested scrolling');}
+document.querySelector('[data-lab=reset]').click();
+$('center').click();check(Math.abs(state.T-60)<1e-10,'center temperature');$('corner').click();check(state.T===100,'hot corner');set(-1,0);check(state.T===20,'cold corner');$('reset').click();check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');const c=$('image').getContext('2d'),fill=c.fillText;let labels=[];c.fillText=function(t,x,y,...args){labels.push({t,x,y});return fill.call(this,t,x,y,...args);};$('corner').click();c.fillText=fill;const P=labels.find(p=>p.t==='P′'),hot=labels.find(p=>p.t==='100 °C');check(P&&hot&&Math.hypot(P.x-hot.x,P.y-hot.y)>20,'corner temperature and selected point separated');$('reset').click();`,
 'peirce-atlas':`let err=0;for(const [lon,lat,x,y] of data.references){const q=PeirceMap.project(lon,lat);err=Math.max(err,Math.abs(q[0]-x),Math.abs(q[1]-y));}check(err<1e-9,'generated reference coordinates');const selected=lastState.point.slice();for(const button of document.querySelectorAll('[data-view]')){button.click();check(lastState.point.every((v,i)=>v===selected[i]),'view preserves P');}check(lastState.copies===9,'nine tile copies');$('south').click();check(lastState.relative===1&&lastState.point[0]===1&&lastState.point[1]===-1,'south pole');$('north').click();check(lastState.point.every(v=>v===0),'north pole');$('cut').click();check(!Number.isFinite(lastState.relative),'singular cut');select(-11.22,-43.30);document.querySelector('[data-view="mosaic"]').click();$('grid').checked=false;render();check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');$('longitude').value='';render();check($('status').textContent.includes(L('Enter longitude','Introduce longitud')),'empty geographic input explained');$('north').click();check(lastState.lon===0&&lastState.lat===90,'geographic selection recovers');document.querySelector('[data-view="scale"]').click();check(!$('scale-key').hidden,'scale legend shown in scale mode');document.querySelector('[data-view="mosaic"]').click();check($('scale-key').hidden,'scale legend hidden in imagery mode');select(-20.08,9.62);$('grid').checked=true;render();`,
 
 };
@@ -304,6 +420,72 @@ check(document.querySelectorAll('.related-experiments .related-grid a').length==
 for(const [w,h] of [[1,1],[3,2],[2,3],[1,20]]){const size=PyConformalLab.figureLayout(w,h);check(Math.abs(size.width/size.height-w/h)<1e-12&&size.width<=1028+1e-9&&size.height<=680+1e-9,'export preserves plot proportions');}
 
 const lab=PyConformalLab,record=lab.capture();lab.validate(record);
+const axesByCase={
+ 'group-p':{source:['x','y'],'rotation-view':['u','v'],'reflection-view':['u','v'],'dilation-view':['u','v']},
+ 'conformal-angle':{source:['x','y'],image:['u','v']},'square-map':{source:['x','y'],image:['u','v']},
+ 'object-reveal':{source:['x','y'],image:['u','v']},'disk-to-halfplane':{disk:['x','y'],'half-plane':['u','v']},
+ 'exponential-map':{source:['x','y'],image:['u','v']},'schwarz-christoffel-square':{source:['x','y'],image:['u','v']},
+ 'schwarz-christoffel-heat':{source:['x','y'],image:['u','v']},'mobius-lab':{source:['x','y'],image:['u','v']},
+ 'lunar-thesis-interactive':{source:['x','y'],image:['u','v']},'riemann-torus':{chart:['u','v']},
+ 'coplanar-waveguide':{section:['x/a','y/a']},'coplanar-sensor':{section:['x/b','y/b']},
+ 'sensor-sensitivity':{sweep:['C (pF)',L('Gap g (mm)','Separación g (mm)')]}
+};
+const caseName=record.case,axisText={},trace={},restoreDrawing=[];
+for(const canvas of visual.querySelectorAll('canvas')){
+ const ctx=canvas.getContext('2d');
+ for(const method of ['fillText','lineTo']){
+  const descriptor=Object.getOwnPropertyDescriptor(ctx,method),original=ctx[method];
+  ctx[method]=function(...args){if(method==='fillText')(axisText[canvas.id]??=[]).push(String(args[0]));else(trace[canvas.id]??=[]).push(args.slice(0,2));return original.apply(this,args);};
+  restoreDrawing.push(()=>descriptor?Object.defineProperty(ctx,method,descriptor):delete ctx[method]);
+ }
+}
+try{
+ for(const event of ['input','change'])workspace.querySelector('input,select').dispatchEvent(new Event(event,{bubbles:true}));
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+}finally{restoreDrawing.forEach(restore=>restore());}
+for(const [id,names] of Object.entries(axesByCase[caseName]||{}))for(const label of names)check(axisText[id]?.includes(label),'drawn coordinate label '+label+' on '+id);
+if(caseName==='object-reveal'){
+ const q=[1.25,-.8],w=[Math.log(Math.hypot(...q)),Math.atan2(q[1],q[0])];
+ for(const [id,point,index] of [['source',q,0],['image',w,1]]){
+  const expected=views[index](point);check(trace[id].some(p=>Math.hypot(p[0]-expected[0],p[1]-expected[1])<1e-8),'drawn grid sample follows the principal logarithm in '+id);
+ }
+}
+if(caseName==='peirce-atlas')check(document.getElementById('readout').textContent.includes('°'),'map coordinates remain geographic with angular units');
+
+const rowNames=lab.rows(record).map(([name])=>name);
+check(new Set(rowNames).size===rowNames.length,'record fields have distinct names for reliable A/B comparison');
+check(!rowNames.some(name=>['readout','status','tangent-values','source-angle','image-angle','dimensions','location','explanation','lift','period-note','pair','image-value','m0','m1','m2','m3'].includes(name)),'exported readings use explanatory labels rather than element identifiers');
+
+const visiblePlots=[...visual.querySelectorAll('canvas')].filter(c=>c.width&&c.height&&!c.closest('[hidden]')&&c.getClientRects().length);
+const paintedSources=[],paintedText=[],proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage,fill=proto.fillText;
+let exported;
+try{
+ proto.drawImage=function(source,...args){paintedSources.push(source);return draw.call(this,source,...args);};
+ proto.fillText=function(value,x,y,...args){paintedText.push({text:String(value),x,y,canvas:this.canvas});return fill.call(this,value,x,y,...args);};
+ exported=lab.composeFigure();
+}finally{proto.drawImage=draw;proto.fillText=fill;}
+if(location.pathname.includes('sensor-sensitivity'))check(paintedSources.some(canvas=>canvas instanceof HTMLCanvasElement&&!canvas.isConnected&&canvas.width>=2000),'sensitivity PNG retains its high-resolution curve adapter');else check(visiblePlots.filter(canvas=>!canvas.classList.contains('temperature-scale')).every(canvas=>paintedSources.includes(canvas)),'PNG contains every visible plot, including custom thermal composition');
+const outputText=paintedText.filter(item=>item.canvas===exported),joined=outputText.map(item=>item.text).join(' ');
+check(exported.width===2200&&exported.height>0,'printable PNG resolution');
+if(location.pathname.includes('schwarz-christoffel-heat'))check(paintedText.filter(item=>item.text==='20 °C').length>=2&&paintedText.filter(item=>item.text==='100 °C').length>=2,'thermal PNG preserves both complete temperature scales');
+check(outputText.every(item=>item.y*2<exported.height-10),'PNG captions and legends are not clipped');
+for(const node of document.querySelectorAll('.tangent-key span,.visual-stage>.legend span,.diagram-key span,.guide-limit')){
+ if(node.closest('[hidden]')||!node.getClientRects().length)continue;
+ const words=node.textContent.replace(/\\s+/g,' ').trim();
+ check(joined.includes(words),'visible explanatory legend retained in PNG: '+words);
+}
+if(document.getElementById('scale-key')){
+ const oldView=document.querySelector('[data-view][aria-pressed=true]');document.querySelector('[data-view=scale]').click();
+ const scaleImage=lab.composeFigure(),pixels=scaleImage.getContext('2d');
+ let purple=false,yellow=false;
+ for(let y=0;y<scaleImage.height;y+=4){const left=pixels.getImageData(76,y,1,1).data,right=pixels.getImageData(1068,y,1,1).data;
+  if(left[0]>50&&left[0]<90&&left[1]<20&&left[2]>60)purple=true;
+  if(right[0]>240&&right[1]>210&&right[2]<70)yellow=true;
+ }
+ check(purple&&yellow,'logarithmic scale color bar survives PNG export');
+ oldView.click();
+}
+
 check(JSON.parse(new URL(lab.caseURL(record)).searchParams.get('case')).case===record.case,'share link encodes case');
 const invalid=JSON.parse(JSON.stringify(record));invalid.case='unrelated';let rejected=false;try{lab.validate(invalid)}catch{rejected=true}check(rejected,'wrong case rejected');
 if(document.querySelector('.example-guide'))check(document.querySelector('.example-guide').getBoundingClientRect().top>workspace.getBoundingClientRect().top,'experiment precedes detailed guide');
@@ -325,7 +507,7 @@ check(report.includes(savedURL)&&report.includes(currentURL)&&savedURL!==current
 check(report.includes(document.documentElement.lang==='es'?'Cambios B − A':'Changes B − A'),'report includes scalar comparison');
 const code=document.querySelector('.lab-python code').textContent.trim();if(code)check(report.includes(code),'report Python agrees with current B');
 const expectedCheck=document.querySelector('.study-evidence p').textContent.trim();check(report.includes(expectedCheck),'report retains model checkpoint');
-if(edited.type==='number'){const temporary=edited.value;edited.value='';let badReport=false;try{lab.report()}catch{badReport=true}check(badReport,'invalid inputs cannot produce a stale report');edited.value=temporary;}
+if(edited.type==='number'){const temporary=edited.value;edited.value='';let badReport=false;try{lab.report()}catch{badReport=true}check(badReport,'invalid inputs cannot produce a stale report');let badFigure=false;try{lab.composeFigure()}catch{badFigure=true}check(badFigure,'invalid inputs cannot export a stale PNG');edited.value=temporary;}
 
 const otherLanguage=[...document.querySelectorAll('.language-picker a')].find(a=>a.lang!==document.documentElement.lang);
 const linked=JSON.parse(new URL(otherLanguage.href).searchParams.get('case'));
@@ -336,15 +518,21 @@ document.querySelector('[data-lab=restore]').click();check(edited.value===before
 check(getComputedStyle(document.querySelector('.case-purpose p:last-child')).maxWidth==='none','case introduction uses the available panel width');
 if(innerWidth>760){
  scrollTo(0,0);
- const panel=workspace.querySelector('.parameter-rail').getBoundingClientRect();
- const first=visual.querySelector('figure').getBoundingClientRect();
- check(Math.abs(panel.top-first.top)<=1,'controls aligned with the first row of figures '+JSON.stringify({controls:panel.top,figure:first.top}));
+ const first=visual.querySelector('figure').getBoundingClientRect(),toolbar=parameters.getBoundingClientRect(),frame=workspace.getBoundingClientRect();
+ check(toolbar.bottom<=first.top&&first.top-toolbar.bottom<=20,'controls immediately precede the full-width plots');
+ check(visual.getBoundingClientRect().width>=frame.width-2,'plots use the full workspace width');
+ check(parameters.scrollHeight<=parameters.clientHeight+1,'desktop controls have no internal scrolling');
 }
+for(const key of document.querySelectorAll('.tangent-key,.legend,.diagram-key,.temperature-scale'))check(visual.contains(key),'figure legend belongs to the visual stage');
 
 check(!document.querySelector('details,summary'),'explanations are visible subtitles');
 for(const element of document.querySelectorAll('input,select,button'))check(workspace.contains(element)||element.closest('.lab-tools'),'parameter control belongs to the visual workspace');
-check(innerWidth>760?getComputedStyle(workspace.querySelector('.parameter-rail')).position==='sticky':getComputedStyle(parameters).position==='sticky','controls remain available while examining a plot');
+check(innerWidth>760?getComputedStyle(parameters).position==='static':getComputedStyle(parameters).position==='sticky','controls follow the intended workspace layout');
 if(innerWidth<=760){
+ const toggle=parameters.querySelector('.mobile-controls-toggle');
+ check(toggle.getAttribute('aria-expanded')==='false','mobile opens with compact controls');
+ toggle.click();check(toggle.getAttribute('aria-expanded')==='true'&&parameters.scrollHeight<=parameters.clientHeight+1,'expanded mobile controls have no internal scrolling');
+ toggle.click();
  const height=parameters.getBoundingClientRect().height;for(const canvas of [visual.querySelector('canvas'),[...visual.querySelectorAll('canvas')].at(-1)]){
  scrollTo(0,canvas.getBoundingClientRect().top+scrollY-height-12);
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -375,7 +563,26 @@ async function assertLanguage(expression, message){
   if(!result.result.value)throw Error(message);
 }
 
-for(const language of ['en','es'])for(const name of ['group-p','riemann-torus','schwarz-christoffel-square','peirce-atlas','lunar-thesis-interactive','sensor-sensitivity','mobius-lab']){
+// A breakpoint transition must preserve the experiment while adapting its controls.
+await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+await navigateLanguage('es/examples/schwarz-christoffel-square.html?lang=es','es','/es/examples/schwarz-christoffel-square.html');
+await assertLanguage("Boolean(window.PyConformalLab)",'SC study initialized for resize');
+const resizeRecord=await call('Runtime.evaluate',{expression:"JSON.stringify(PyConformalLab.capture())",returnByValue:true});
+for(const width of [430,1280]){
+ await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
+ const expanded=width>760;
+ let settled=false;
+ for(let i=0;i<50;i++){
+  const result=await call('Runtime.evaluate',{expression:`document.querySelector('.mobile-controls-toggle').getAttribute('aria-expanded')===${JSON.stringify(String(expanded))}`,returnByValue:true});
+  if(result.result.value){settled=true;break;}await sleep(40);
+ }
+ if(!settled)throw Error('Controls did not adapt at '+width);
+ const actual=await call('Runtime.evaluate',{expression:"JSON.stringify(PyConformalLab.capture())",returnByValue:true});
+ if(actual.result.value!==resizeRecord.result.value)throw Error('Resizing changed the selected SC case');
+}
+console.log('Responsive controls preserve the selected case across breakpoints');
+
+for(const language of ['en','es'])for(const name of ['group-p','riemann-torus','schwarz-christoffel-square','peirce-atlas','lunar-thesis-interactive','sensor-sensitivity','mobius-lab','schwarz-christoffel-heat']){
  const route=(language==='es'?'es/':'')+'examples/'+name+'.html?lang='+language;
  await call('Page.navigate',{url:base+route});
  for(let i=0;i<100;i++){const r=await call('Runtime.evaluate',{expression:`document.readyState==='complete' && Boolean(window.PyConformalLab) && PyConformalLab.capture().case===${JSON.stringify(name)} && document.documentElement.lang===${JSON.stringify(language)}`,returnByValue:true});if(r.result.value)break;await sleep(60);}
@@ -386,6 +593,7 @@ for(const language of ['en','es'])for(const name of ['group-p','riemann-torus','
   if(slug==='schwarz-christoffel-square'){document.getElementById('electrostatics').click();document.querySelector('[data-prevertex="inf"]').click();}
   if(slug==='peirce-atlas')document.querySelector('[data-view="scale"]').click();
   if(slug==='lunar-thesis-interactive')document.querySelector('[data-map="log"]').click();
+  if(slug==='schwarz-christoffel-heat')document.getElementById('corner').click();
   if(slug==='sensor-sensitivity'){document.getElementById('width').value=2;document.getElementById('width').dispatchEvent(new Event('input',{bubbles:true}));}
   const record=PyConformalLab.capture();return {record,url:PyConformalLab.caseURL(record)};
  })()`,returnByValue:true});

@@ -121,8 +121,8 @@
       ctx.fillText(String(tick), x - 5, size / 2 + 16);
       ctx.fillText(String(tick), size / 2 + 6, y + 4);
     }
-    ctx.fillText("Re", size - 23, size / 2 - 7);
-    ctx.fillText("Im", size / 2 + 6, 13);
+    ctx.fillText(canvas.id === "source" ? "x" : "u", size - 23, size / 2 - 7);
+    ctx.fillText(canvas.id === "source" ? "y" : "v", size / 2 + 6, 13);
     line(selected[0], ray, 2);
     line(selected[1], circle, 2);
     const [px, py] = project(point);

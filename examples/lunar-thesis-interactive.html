@@ -87,7 +87,7 @@
 <footer>Figure 4.5, Vega Penagos &amp; Olivero Zapata (2015).
     Lunar imagery credit NASA / GSFC / Arizona State University.</footer>
 <nav aria-label="Example reading route" class="example-route"><a href="index.html">All examples</a><a href="../docs/lunar-thesis-outlines.md">Model and assumptions</a><a href="../docs/reproducibility.md">Reproduce</a><a href="../docs/sources-and-scope.md">Sources and scope</a></nav></main>
-<script src="assets/js/lunar-thesis-data.js"></script>
+<script src="assets/js/plot-panel.js"></script><script src="assets/js/lunar-thesis-data.js"></script>
 <script>
   const byId = (id) => document.getElementById(id);
   const data = window.lunarOutlineData;
@@ -231,6 +231,7 @@
     const selectedLabel = canvas.id === "image" ? "P′" : "P";
     ctx.strokeText(selectedLabel, x + 13, y + 22); ctx.fillStyle = "white";
     ctx.fillText(selectedLabel, x + 13, y + 22);
+    if(canvas.id!=='sphere')plotCoordinates(canvas,[left,right,bottom,top],project,canvas.id==='source'?['x','y']:['u','v']);
     return { project, boundary: curves[0] };
   }
 

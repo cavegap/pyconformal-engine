@@ -8,6 +8,7 @@ from scripts.build_pages import (
     public_link,
     rewrite,
     validate_site,
+    version_assets,
 )
 
 
@@ -110,3 +111,22 @@ def test_landing_assets_publish_only_reviewed_types(tmp_path: Path) -> None:
     manifest.write_text(json.dumps(sources), encoding="utf-8")
     with pytest.raises(ValueError, match="Unreviewed web asset"):
         build(tmp_path)
+
+
+def test_asset_version_follows_content_and_preserves_navigation(tmp_path: Path) -> None:
+    asset = tmp_path / "style.css"
+    asset.write_text("body{color:green}", encoding="utf-8")
+    page = tmp_path / "index.html"
+    source = '<link href="style.css?mode=read#palette"><a href="notes.html">Notes</a>'
+    first = version_assets(source, page, tmp_path)
+    assert "mode=read&amp;v=" in first
+    assert '#palette"' in first
+    assert '<a href="notes.html">Notes</a>' in first
+    assert version_assets(first, page, tmp_path) == first
+    asset.write_text("body{color:blue}", encoding="utf-8")
+    assert version_assets(source, page, tmp_path) != first
+    script = tmp_path / "run.js"
+    script.write_text("const value=1;", encoding="utf-8")
+    assert "?v=" in version_assets('<script src="run.js"></script>', page, tmp_path)
+    external = '<script src="https://example.org/run.js"></script>'
+    assert version_assets(external, page, tmp_path) == external

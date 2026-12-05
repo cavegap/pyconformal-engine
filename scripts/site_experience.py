@@ -126,11 +126,11 @@ def enhance_experiments(output: Path, root: Path) -> None:
         at = before.index('<div class="interactive-workspace"')
         before = before[:at] + question + before[at:]
         tools = """<section class="lab-tools" aria-label="Save and compare this experiment">
-<div class="lab-actions"><button type="button" data-lab="share">Copy case link</button>
+<div class="lab-actions"><div class="lab-action-primary" role="group" aria-label="Keep and compare"><button type="button" data-lab="share">Copy case link</button>
 <button type="button" data-lab="save">Keep A</button><button type="button" data-lab="compare">Compare with A</button>
 <button type="button" data-lab="restore" disabled>Restore A</button><button type="button" data-lab="reset">Initial case</button>
-<button type="button" data-lab="report">Download report</button>
-<button type="button" data-lab="csv">Download CSV</button><button type="button" data-lab="png">Download figure</button></div>
+</div><div class="lab-action-export" role="group" aria-label="Export this case"><button type="button" data-lab="report">Download report</button>
+<button type="button" data-lab="csv">Download CSV</button><button type="button" data-lab="png">Download figure</button></div></div>
 <p class="lab-status" role="status" aria-live="polite"></p><div class="lab-share" hidden><label>Case link<input type="url" readonly></label></div>
 <div class="lab-comparison" hidden></div></section>"""
         evidence = (

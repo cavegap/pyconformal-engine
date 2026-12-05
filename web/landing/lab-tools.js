@@ -10,7 +10,7 @@
     const status = root.querySelector('.lab-status');
     const controls = [...document.querySelectorAll('.interactive-workspace input[id],.interactive-workspace select[id]')];
     const modes = [...document.querySelectorAll('button[data-map],button[data-view],#geometry,#electrostatics,button[data-prevertex="inf"]')];
-    const label = input => { const copy=input.closest('label')?.cloneNode(true); copy?.querySelectorAll('input,select,output,.control-value').forEach(e=>e.remove()); return (copy?.textContent || input.id).replace(/\s+/g,' ').trim(); };
+    const label = input => { const copy=input.closest('label')?.cloneNode(true); copy?.querySelectorAll('input,select,output,.control-value').forEach(e=>e.remove()); return (copy?.textContent || input.id).replace(/\s+/g,' ').trim().replace(/\s*[=:]$/,''); };
     const version = 'pyconformal-case/1';
     let saved = null;
     const field = (element, value) => { element.textContent = value; return element; };
@@ -53,7 +53,7 @@
       if(window.PyConformalCase?.readings)return window.PyConformalCase.readings();
       return [...document.querySelectorAll('.live-results dd,.live-results output,.live-results p[id],.visual-stage small[id],.visual-stage output[id]')]
         .filter(e=>e.textContent.trim()&&!e.closest('[hidden]'))
-        .map(e=>[e.previousElementSibling?.tagName==='DT'?e.previousElementSibling.textContent:e.id,e.textContent.trim()]);
+        .map(e=>[e.previousElementSibling?.tagName==='DT'?e.previousElementSibling.textContent:e.getAttribute('aria-label')||e.closest('figure')?.querySelector('figcaption')?.textContent||text('Interpretation','Interpretación'),e.textContent.trim()]);
     }
     function rows(record=capture(), results=readings()) {
       return [['case',record.case],['model',record.model],['schema',record.schema],['url',caseURL(record)],
@@ -166,43 +166,87 @@
       if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('dimensions');
       const ratio=Math.min(1028/width,680/height);return {width:width*ratio,height:height*ratio};
     }
-    async function figure() {
-      const canvases=window.PyConformalCase?.figure?.() || [...document.querySelectorAll('.visual-stage canvas')].filter(c=>c.width&&c.height&&c.getBoundingClientRect().width);
-      if(!canvases.length) throw Error('canvas');
-      const scale=2,width=1100,pad=36,layouts=canvases.map(c=>figureLayout(c.width,c.height)),heights=layouts.map(layout=>layout.height);
+    const visible=element=>Boolean(element&&!element.closest('[hidden]')&&element.getClientRects().length);
+    const cleanText=element=>element.textContent.replace(/\s+/g,' ').trim();
+    function legendEntries(element){
+      if(!visible(element))return [];
+      const spans=[...element.children].filter(child=>child.tagName==='SPAN');
+      if(!spans.length)return cleanText(element)?[{text:cleanText(element)}]:[];
+      return spans.filter(visible).map(child=>{
+        const icon=child.querySelector('i'),style=getComputedStyle(icon||child,icon?null:'::before');
+        let color=style.backgroundColor;
+        if(!color||color==='transparent'||color==='rgba(0, 0, 0, 0)')color=Number.parseFloat(style.borderTopWidth)>0?style.borderTopColor:null;
+        return {text:cleanText(child),color,dashed:style.borderTopStyle==='dashed'};
+      }).filter(entry=>entry.text);
+    }
+    function composeFigure(){
+      const record=validate(capture());
+      const canvases=window.PyConformalCase?.figure?.() || [...document.querySelectorAll('.visual-stage canvas')].filter(c=>c.width&&c.height&&visible(c));
+      if(!canvases.length)throw Error('canvas');
+      const scale=2,width=1100,pad=36,lineHeight=24;
+      const measure=document.createElement('canvas').getContext('2d');measure.font='16px sans-serif';
+      const wrap=(line,available=width-2*pad)=>{
+        const result=[];let current='';
+        for(const character of String(line)){if(measure.measureText(current+character).width>available){const space=current.lastIndexOf(' ');result.push(space>0?current.slice(0,space):current);current=space>0?current.slice(space+1):'';}current+=character;}
+        result.push(current);return result;
+      };
       const source=new URL(location.href);source.search='';source.hash='';
-      const record=capture();
-      const lines=[document.querySelector('h1')?.textContent,`PyConformal · ${study.version}`,
+      const header=[document.querySelector('h1')?.textContent,`PyConformal · ${study.version}`,
         text('Inputs','Parámetros')+': '+controls.map(e=>`${label(e)}: ${e.tagName==='SELECT'?e.selectedOptions[0].textContent.trim():e.type==='checkbox'?text(e.checked?'on':'off',e.checked?'activado':'desactivado'):e.value}`).join(' · '),
         ...rows(record).filter(([name])=>[text('Display','Vista')].includes(name)).map(r=>r.join(': ')),
         ...(window.PyConformalCase?.describe?.(record.extra)||[]).map(r=>r.join(': ')),
         ...readings().map(r=>r.join(': ')),source.href,
-        text('Reproduce this case with its CSV or shared link.','Reproduce este caso con su CSV o enlace compartido.')];
-      const measure=document.createElement('canvas').getContext('2d');measure.font='16px sans-serif';
-      const wrap=line=>{
-        const result=[];let current='';
-        for(const character of String(line)){
-          if(measure.measureText(current+character).width>width-2*pad){result.push(current);current='';}
-          current+=character;
+        text('Reproduce this case with its CSV or shared link.','Reproduce este caso con su CSV o enlace compartido.')].flatMap(value=>wrap(value));
+      const prepare=entries=>entries.map(entry=>({...entry,lines:wrap(entry.text,width-2*pad-(entry.color?28:0))}));
+      const entriesHeight=entries=>entries.reduce((sum,entry)=>sum+entry.lines.length*lineHeight,0);
+      const panels=canvases.map(canvas=>{
+        const figure=canvas.closest('figure'),caption=figure?.querySelector('figcaption');
+        const title=wrap(caption?cleanText(caption):canvas.getAttribute('aria-label')||canvas.id);
+        const notes=figure?[...figure.querySelectorAll('.diagram-key,.view-note,.thermal-note,small')].filter(node=>!node.closest('figcaption')).flatMap(legendEntries):[];
+        return {canvas,title,notes:prepare(notes),layout:figureLayout(canvas.width,canvas.height)};
+      });
+      const globalNotes=[...document.querySelectorAll('.visual-stage>.tangent-key,.visual-stage>.legend,.visual-stage>.angle-key,.visual-stage>.window-note,#field-legend,.guide-limit')].flatMap(legendEntries);
+      const scaleKey=document.getElementById('scale-key');let colorScale=null;
+      if(visible(scaleKey)){
+        const bar=scaleKey.querySelector('.bar'),box=bar?.getBoundingClientRect(),colors=bar?getComputedStyle(bar).backgroundImage.match(/rgba?\([^)]+\)|#[a-f0-9]{3,8}/gi):null;
+        if(colors?.length>1&&box.width){
+          colorScale={colors,ticks:[...scaleKey.querySelectorAll('.key span')].map((span,index,array)=>{const r=span.getBoundingClientRect();return {text:cleanText(span),position:index===0?0:index===array.length-1?1:(r.left+r.width/2-box.left)/box.width};})};
+          if(bar.getAttribute('aria-label'))globalNotes.push({text:bar.getAttribute('aria-label')});
         }
-        result.push(current);return result;
-      };
-      const wrapped=lines.flatMap(wrap),captions=canvases.map(c=>wrap(c.getAttribute('aria-label')||c.id));
-      const image=document.createElement('canvas');image.width=width*scale;image.height=(heights.reduce((a,b)=>a+b+60,0)+(wrapped.length+captions.flat().length)*24+pad*2)*scale;
-      const ctx=image.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#f8f1e3';ctx.fillRect(0,0,image.width/scale,image.height/scale);
-      ctx.fillStyle='#0a4f3c';ctx.font='16px sans-serif';let y=pad;
-      for(const line of wrapped){ctx.fillText(line,pad,y);y+=24;}
-      for(let i=0;i<canvases.length;i++) {
-        y+=30;ctx.fillStyle='#0a4f3c';for(const line of captions[i]){ctx.fillText(line,pad,y);y+=24;}y+=6;
-        ctx.drawImage(canvases[i],pad+(width-2*pad-layouts[i].width)/2,y,layouts[i].width,layouts[i].height);y+=heights[i]+18;
+        for(const note of scaleKey.querySelectorAll('p'))if(visible(note))globalNotes.push({text:cleanText(note)});
       }
-      const blob=await new Promise(resolve=>image.toBlob(resolve,'image/png'));if(!blob)throw Error('png');
-      download(blob,study.slug+'.png');say(text('Figure downloaded with inputs and model record.','Figura descargada con parámetros y registro del modelo.'));
+      const notes=prepare(globalNotes),height=pad*2+header.length*lineHeight+
+        panels.reduce((sum,panel)=>sum+54+panel.title.length*lineHeight+panel.layout.height+entriesHeight(panel.notes),0)+
+        (notes.length?40+entriesHeight(notes):0)+(colorScale?72:0);
+      const image=document.createElement('canvas');image.width=width*scale;image.height=Math.ceil(height*scale);
+      image.dataset.panels=String(panels.length);image.dataset.legendEntries=String(notes.length+panels.reduce((sum,panel)=>sum+panel.notes.length,0));
+      const ctx=image.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#f8f1e3';ctx.fillRect(0,0,width,height);ctx.font='16px sans-serif';ctx.fillStyle='#0a4f3c';let y=pad;
+      const paintEntries=entries=>{for(const entry of entries){
+        if(entry.color){ctx.save();ctx.strokeStyle=entry.color;ctx.fillStyle=entry.color;ctx.lineWidth=4;if(entry.dashed)ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(pad,y-5);ctx.lineTo(pad+18,y-5);ctx.stroke();ctx.restore();}
+        ctx.fillStyle='#0a4f3c';for(const line of entry.lines){ctx.fillText(line,pad+(entry.color?28:0),y);y+=lineHeight;}
+      }};
+      for(const line of header){ctx.fillText(line,pad,y);y+=lineHeight;}
+      for(const panel of panels){y+=24;for(const line of panel.title){ctx.fillText(line,pad,y);y+=lineHeight;}y+=6;ctx.drawImage(panel.canvas,pad+(width-2*pad-panel.layout.width)/2,y,panel.layout.width,panel.layout.height);y+=panel.layout.height+20;paintEntries(panel.notes);}
+      if(notes.length){y+=24;ctx.font='600 16px sans-serif';ctx.fillText(text('Reading the figure and model limits','Lectura de la figura y límites del modelo'),pad,y);y+=lineHeight;ctx.font='16px sans-serif';paintEntries(notes);}
+      if(colorScale){y+=12;const barWidth=500,gradient=ctx.createLinearGradient(pad,0,pad+barWidth,0);colorScale.colors.forEach((color,i)=>gradient.addColorStop(i/(colorScale.colors.length-1),color));ctx.fillStyle=gradient;ctx.fillRect(pad,y,barWidth,16);ctx.fillStyle='#0a4f3c';for(const [i,tick] of colorScale.ticks.entries()){ctx.textAlign=i===0?'left':i===colorScale.ticks.length-1?'right':'center';ctx.fillText(tick.text,pad+tick.position*barWidth,y+40);}ctx.textAlign='start';}
+      return image;
+    }
+    async function figure(){
+      const image=composeFigure(),blob=await new Promise(resolve=>image.toBlob(resolve,'image/png'));if(!blob)throw Error('png');
+      download(blob,study.slug+'.png');say(text('Figure downloaded with inputs, legends and model record.','Figura descargada con parámetros, leyendas y registro del modelo.'));
     }
     const parameters=document.querySelector('.parameter-controls');
     const toggle=document.createElement('button');toggle.type='button';toggle.className='mobile-controls-toggle';
-    toggle.textContent=text('Controls · collapse','Controles · contraer');toggle.setAttribute('aria-expanded','true');
-    toggle.addEventListener('click',()=>{const collapsed=parameters.classList.toggle('is-collapsed');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.textContent=collapsed?text('Controls · expand','Controles · desplegar'):text('Controls · collapse','Controles · contraer');});parameters.prepend(toggle);
+    const compactViewport=matchMedia('(max-width:760px)');
+    function setControlsCollapsed(collapsed){
+      parameters.classList.toggle('is-collapsed',collapsed);
+      toggle.setAttribute('aria-expanded',String(!collapsed));
+      toggle.textContent=collapsed?text('Controls · expand','Controles · desplegar'):text('Controls · collapse','Controles · contraer');
+    }
+    setControlsCollapsed(compactViewport.matches);
+    compactViewport.addEventListener('change',event=>setControlsCollapsed(event.matches));
+    toggle.addEventListener('click',()=>setControlsCollapsed(!parameters.classList.contains('is-collapsed')));
+    parameters.prepend(toggle);
     const initial=capture();
     for(const button of root.querySelectorAll('[data-lab]')) button.addEventListener('click',async()=>{
       try {
@@ -262,7 +306,7 @@
     }
     pythonCode();syncLinks(validate(capture()));
     // Read-only/export surface used by the numerical regression checks.
-    window.PyConformalLab=Object.freeze({capture,validate,csv,rows,caseURL,figureLayout,report});
+    window.PyConformalLab=Object.freeze({capture,validate,csv,rows,caseURL,figureLayout,composeFigure,report});
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);else init();
 })();

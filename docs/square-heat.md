@@ -68,3 +68,5 @@ and direct sampling in the square. Source isotherms are approximated by
 linear interpolation on a triangulated sampling grid. Contour and arrow
 density are visual choices, not error estimates or flux magnitudes.
 See [Exercise E6](exercises.md#e6-a-second-sc-boundary-problem).
+
+Each field carries its own fixed 20–100 °C color scale and a marker for the selected temperature. Both markers follow the same mapped point. The figure download keeps the two fields, their scales, Celsius units and the direction-only arrow legend together.

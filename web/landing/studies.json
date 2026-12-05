@@ -12,7 +12,7 @@
   },
   "conformal-angle": {
     "doc": "notation",
-    "question": "Predict what happens to the two tangent directions when P reaches a critical point. Then compare a regular point.",
+    "question": "Predict what happens to the two tangent directions when their intersection z₀ reaches a critical point. Then compare a regular point.",
     "check": "The derivative maps both tangent vectors. A zero derivative makes that tangent-image angle undefined; it is not a rendering failure.",
     "version": "conformal-angle/1",
     "topic": "shapes",

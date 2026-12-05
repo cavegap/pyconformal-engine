@@ -14,6 +14,7 @@
   for(let i=0;i<=10;i++){const x=i/10;line(c,[project([x,0]),project([x,1])],'#dbe8e0');line(c,[project([0,x]),project([1,x])],'#dbe8e0');}
   for(const y of [0,1]){line(c,[project([0,y]),project([1,y])],teal,3);const a=project([.43,y]),b=project([.57,y]);line(c,[a,b,[b[0]-7,b[1]-5]],teal,2);}
   for(const x of [0,1]){line(c,[project([x,0]),project([x,1])],gold,3);const a=project([x,.43]),b=project([x,.57]);line(c,[a,b,[b[0]+5,b[1]+7]],gold,2);}
+  text(c,'u',w-margin+14,w-margin+5);text(c,'v',margin-22,margin-12);text(c,'0.5',w/2-8,w-margin+19);text(c,'0.5',margin-30,w/2+4);
   text(c,'0',margin-17,w-margin+19);text(c,'1',w-margin-4,w-margin+19);text(c,'i',margin-16,margin+4);text(c,'1+i',w-margin-15,margin-12);
   for(const z of [[0,0],[.5,0],[0,.5],[.5,.5]]){const a=project(z);c.beginPath();c.arc(...a,3,0,Math.PI*2);c.fillStyle='#776985';c.fill();}
   if(!ramified)dot(c,project(q),'Q',purple);dot(c,project(p),ramified?'P ≡ Q':'P',gold);

@@ -88,3 +88,17 @@ and provenance are retained independently of the software's MIT license.
 
 The [portrait provenance manifest](../web/landing/portraits/sources.json)
 records download URLs, source and published SHA-256 hashes and resizing.
+
+
+## Illustrative materials on the home page
+
+The ceramic texture and heater–plate–heat-sink apparatus are AI-generated illustrations, not photographs of a measured experiment. Generation prompts are preserved in design/hero-previews/prompts.json. The ceramic original stays fixed while its image deforms through fₜ(z) = (1 − t)z + tz². Its source patch has 0.15 ≤ Re z ≤ 1.15 and |Im z| ≤ 0.5. The derivative has positive real part throughout that patch for 0 ≤ t ≤ 1; source and image use different display scales.
+
+The home-page thermal illustration uses a uniform plate with constant conductivity, no internal heat generation, an ideal heater at 100 °C on the left, an ideal heat sink at 20 °C on the right, and insulated top and bottom edges. Its exact steady solution is T(u,v) = 60 − 40u °C for −1 ≤ u,v ≤ 1. Heat flows left to right along −∇T. The probe follows v = 0 and samples 100, 60 and 20 °C at u = −1, 0 and 1. Arrow speed is illustrative; the color field does not evolve with time. The fins show the application context; their airflow and cooling performance are not solved by this model.
+
+For a physical plate of length L, x = L(u + 1)/2, so the longitudinal temperature gradient is −80/L and the conductive flux is qₓ = 80k/L for conductivity k. Neither k nor L is specified in the preview, so it displays temperature and flow direction rather than a numerical heat flux. The linked square-heat experiment is a different two-dimensional example, T(u,v) = 60 + 40uv °C, with varying temperatures on all four edges.
+
+
+The thermal preview now displays both domains explicitly: z in the upper half-plane and w = S(z) = u + iv in the square plate, using the same Schwarz–Christoffel kernel as the full experiment. The source temperature is T̃(z) = T(S(z)). Thus P and P′ = S(P) have equal temperature, and source isotherms map onto the plate isotherms. The highlighted circular arc is parametrized by z(θ) = 1 − √2 cos θ + i√2 sin θ, with 0 ≤ θ ≤ π; its SC image is the horizontal centerline of the square. The point i maps to the plate center. Numerical bisection along the arc synchronizes the selected points.
+
+For this harmonic scalar temperature, Δz(T ∘ S) = |S′|²(ΔwT) ∘ S = 0 at regular interior points. Gradients transform with the transpose of the map Jacobian. Equal temperatures therefore do not imply equal gradient magnitudes or physical heat fluxes in the two geometries. Arrow speed and length are illustrative; conductivity and physical length scales are required to calculate flux.

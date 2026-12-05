@@ -3,6 +3,12 @@
 This log records local development, not published package releases.
 Version-control commits remain the authoritative file history.
 
+## 2026-12-05: interactive previews and figure readability
+
+Added linked shape and thermal previews with shared point correspondence, pause controls and reduced-motion support. Grouped example controls above full-width plots and kept thermal scales with their figures. Reviewed grids, coordinate labels and physical units across fifteen examples; corrected the logarithm grid and removed the extra fixed grid in the Möbius image.
+
+PNG exports retain visible legends and model notes. Reports use explanatory reading labels. Local CSS and JavaScript URLs follow content hashes to prevent stale presentation assets. Browser checks cover both languages, desktop and mobile layouts, shared cases and exported figures. Generated material illustrations retain their source prompts and are identified as illustrations rather than measured data.
+
 ## 2026-12-04: repository organization
 
 Separated browser resources by type, grouped tests by domain and rewrote the repository entry guides. Kept interactive HTML entry points stable, updated reproduction paths and aligned the development formatter with CI. This describes local source organization, not a published release.
