@@ -119,3 +119,47 @@ def test_gallery_questions_are_reused_as_inert_related_links(tmp_path: Path) -> 
 def test_related_routes_reject_self_missing_or_duplicate_cases(slugs: list[str]) -> None:
     with pytest.raises(ValueError, match="distinct, available"):
         related_experiments(slugs, {"other": ("Question", "Description")}, "current")
+
+
+def test_entry_keeps_purpose_and_moves_only_explanatory_prose(tmp_path: Path) -> None:
+    root = tmp_path / "source"
+    config = root / "web/landing"
+    config.mkdir(parents=True)
+    (config / "studies.json").write_text(
+        json.dumps(
+            {
+                "demo": {
+                    "doc": "model",
+                    "title": "Demo",
+                    "question": "Predict",
+                    "check": "Check",
+                    "version": "demo/1",
+                }
+            }
+        ),
+        encoding="utf8",
+    )
+    output = tmp_path / "site"
+    (output / "examples").mkdir(parents=True)
+    page = output / "examples/demo.html"
+    numerical = "<script>const readout=document.getElementById('explanation');</script>"
+    page.write_text(
+        '<html><body><main><header><nav><a href="old.html">Old return</a></nav>'
+        '<h1>Demo</h1><aside class="case-purpose"><p>Purpose stays visible.</p></aside>'
+        '<p id="explanation">Historical and technical explanation.</p></header>'
+        '<section class="formula-panel"><p>Formula remains complete.</p></section>'
+        '<div class="interactive-workspace"><div class="visual-stage"><canvas></canvas></div></div>'
+        "</main>" + numerical + "</body></html>",
+        encoding="utf8",
+    )
+    enhance_experiments(output, root)
+    rendered = page.read_text(encoding="utf8")
+    stage = rendered.index('class="interactive-workspace"')
+    assert rendered.index("Purpose stays visible.") < stage
+    assert rendered.index("Historical and technical explanation.") > stage
+    assert rendered.count('id="explanation"') == 1
+    assert rendered.index("Formula remains complete.") > stage
+    assert 'href="old.html"' not in rendered
+    assert 'href="../index.html">Home</a>' in rendered
+    assert 'href="index.html">Gallery</a>' in rendered
+    assert numerical in rendered

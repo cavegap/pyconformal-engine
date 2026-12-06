@@ -182,14 +182,16 @@
     source.line([[0, -1.13], [0, 1.13]], "#81999a");
     image.line([[-4, 0], [4, 0]], teal, 1.5);
     image.line([[0, -.4], [0, 6.95]], "#81999a");
+    source.text("x", [1.13, 0], -5, -8);
+    source.text("y", [0, 1.13], 7, 2);
     source.text("1", [1, 0], -7, 17);
     source.text("i", [0, 1], 7, 0);
     source.text("−i", [0, -1], 7, 3);
     source.marker([-1, 0], "−1 · pole", rust, -9, 17);
     for (const x of [-3, -2, -1, 1, 2, 3]) image.text(String(x), [x, 0], -5, 16);
     for (const y of [1, 2, 3, 4, 5, 6]) image.text(String(y), [0, y], 6, 4);
-    image.text("Re w", [4, 0], -34, 16);
-    image.text("Im w", [0, 7], 6, 5);
+    image.text("u", [4, 0], -34, 16);
+    image.text("v", [0, 7], 6, 5);
     source.marker(point, "P", "#142e38", r > .9 && point[0] > .85 ? -17 : 9);
     const visible = mapped !== null && Math.abs(mapped[0]) <= 4 && mapped[1] <= range.y + range.width;
     if (visible) image.marker(mapped, "P′", "#142e38", mapped[0] > 3.4 ? -19 : 9,

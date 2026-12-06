@@ -1,167 +1,218 @@
 {
   "group-p": {
     "doc": "thesis-guide",
-    "question": "Move A or B, then compare the angle after reflection. Which quantity changes: opening or orientation?",
+    "question": "After reflection, what changes: the angle or its orientation?",
     "check": "Check the same nonzero vectors before and after each matrix. Reflection reverses orientation while preserving the unsigned angle.",
     "version": "group-p/1",
     "topic": "shapes",
     "related": [
       "conformal-angle",
       "square-map"
-    ]
+    ],
+    "title": "Group P"
   },
   "conformal-angle": {
     "doc": "notation",
-    "question": "Predict what happens to the two tangent directions when P reaches a critical point. Then compare a regular point.",
+    "question": "What happens to the tangent angle at a critical point z₀?",
     "check": "The derivative maps both tangent vectors. A zero derivative makes that tangent-image angle undefined; it is not a rendering failure.",
     "version": "conformal-angle/1",
     "topic": "shapes",
     "related": [
       "square-map",
       "exponential-map"
-    ]
+    ],
+    "title": "Curves and tangents"
   },
   "square-map": {
     "doc": "notation",
-    "question": "Compare P and −P under z². Do equal images imply that the two source points are the same?",
+    "question": "Can P and −P have the same image?",
     "check": "For z², f′(z) = 2z. Angle preservation is local at regular points; the global map identifies z and −z.",
     "version": "square-map/1",
     "topic": "shapes",
     "related": [
       "mobius-lab",
       "riemann-torus"
-    ]
+    ],
+    "title": "The square map"
   },
   "object-reveal": {
     "doc": "notation",
-    "question": "Follow a roof corner and compare its image under the principal logarithm. Why does this chosen contour recover a house?",
+    "question": "Which house corner does the principal logarithm recover?",
     "check": "The source was constructed by exponentiating a house on one logarithm branch. This is an inverse-map example, not an object-recognition method.",
     "version": "object-reveal/1",
     "topic": "shapes",
     "related": [
       "exponential-map",
       "conformal-angle"
-    ]
+    ],
+    "title": "The principal logarithm"
   },
   "disk-to-halfplane": {
     "doc": "notation",
-    "question": "Move from the center to the boundary and then to −1. Distinguish an interior point, a boundary point and a pole.",
+    "question": "Where do the center, boundary and pole go?",
     "check": "Check 0 → i and i → 1. Interior points have positive imaginary image coordinate; the pole −1 has no finite image.",
     "version": "disk-to-halfplane/1",
     "topic": "shapes",
     "related": [
       "mobius-lab",
       "schwarz-christoffel-square"
-    ]
+    ],
+    "title": "Disk to half-plane"
   },
   "exponential-map": {
     "doc": "notation",
-    "question": "Keep the real coordinate fixed and compare imaginary coordinates differing by 2π. What changes in the source and in the image?",
+    "question": "What happens to the image when y changes by 2π?",
     "check": "The radius is exp(Re z); the imaginary coordinate determines direction modulo 2π. Local conformality does not give global injectivity.",
     "version": "exponential-map/1",
     "topic": "shapes",
     "related": [
       "object-reveal",
       "riemann-torus"
-    ]
+    ],
+    "title": "The exponential map"
   },
   "schwarz-christoffel-square": {
     "doc": "schwarz-christoffel-square",
-    "question": "Match a prevertex to a corner, then move into the interior. Where does the center reference i go?",
+    "question": "Which square corner corresponds to each prevertex?",
     "check": "The normalization is fixed: S(i) = 0, and the four prevertices map to the stated square corners. The boundary is interpreted by upper-half-plane limits.",
     "version": "schwarz-christoffel-square/1",
     "topic": "fields",
     "related": [
       "schwarz-christoffel-heat",
       "coplanar-waveguide"
-    ]
+    ],
+    "title": "Half-plane to square"
   },
   "schwarz-christoffel-heat": {
     "doc": "square-heat",
-    "question": "Find the 60 °C center, then follow an isotherm in both domains. Does the same temperature imply the same heat flux?",
+    "question": "Do P and P′ have the same temperature?",
     "check": "T(u,v) = 60 + 40uv is harmonic and matches the prescribed edge temperatures. Flux also requires conductivity, the coordinate scale and the transformed gradient.",
     "version": "schwarz-christoffel-heat/1",
     "topic": "fields",
     "related": [
       "schwarz-christoffel-square",
       "coplanar-sensor"
-    ]
+    ],
+    "title": "Square plate and heat"
   },
   "coplanar-waveguide": {
     "doc": "coplanar-waveguide",
-    "question": "Find the gap for 50 Ω, keep that case as A, then change the permittivity and compare.",
+    "question": "Which gap gives 50 Ω for your selected width and permittivity?",
     "check": "At width 1 mm and relative permittivity 4, the ideal 50 Ω gap is about 0.258344 mm. The linked reference compares compatible quasi-static models; it does not validate a manufactured PCB.",
     "version": "coplanar-waveguide/1",
     "topic": "fields",
     "related": [
       "coplanar-sensor",
       "sensor-sensitivity"
-    ]
+    ],
+    "title": "Coplanar waveguide"
   },
   "coplanar-sensor": {
     "doc": "coplanar-sensor",
-    "question": "Keep geometry fixed and double the uniform permittivity. Then double the gap. Which response is proportional?",
+    "question": "What changes when you double the gap or the permittivity?",
     "check": "For width 1 mm, gap 0.25 mm, length 20 mm and relative permittivity 3, C ≈ 1.210915 pF. Independent boundary-element checks are documented, including mesh convergence.",
     "version": "coplanar-sensor/1",
     "topic": "fields",
     "related": [
       "sensor-sensitivity",
       "coplanar-waveguide"
-    ]
+    ],
+    "title": "Capacitive sensor"
   },
   "peirce-atlas": {
     "doc": "peirce-atlas",
-    "question": "Keep one geographic point while switching the mosaic, grid and scale views. What is preserved, and where does scale grow?",
+    "question": "Does the geographic point stay the same when you switch views?",
     "check": "The readout uses the same longitude and latitude in every view. Relative scale is measured against the pole convention; the cut and its singular points need separate interpretation.",
     "version": "peirce-atlas/1",
     "topic": "maps",
     "related": [
       "lunar-thesis-interactive",
       "riemann-torus"
-    ]
+    ],
+    "title": "Lunar atlas"
   },
   "lunar-thesis-interactive": {
     "doc": "lunar-thesis-outlines",
-    "question": "Follow the same marked outline sample through the three views. Compare a historical reconstruction with a geographic reference.",
+    "question": "Can you follow the same marked point in all three views?",
     "check": "Selection follows archived samples. The image registration is approximate and is not a geodetic measurement; the linked notes explain provenance and reconstruction.",
     "version": "lunar-thesis-interactive/1",
     "topic": "maps",
     "related": [
       "peirce-atlas",
       "square-map"
-    ]
+    ],
+    "title": "Lunar tracing"
   },
   "riemann-torus": {
     "doc": "local-and-global",
-    "question": "Compare P and −P, then select a half-period. How do two preimages come together at a branch point?",
+    "question": "When do P and Q become the same torus point?",
     "check": "The square torus has periods 1 and i. The elliptic map is even and has degree two; its branch values are ∞, +1, −1 and 0. The 3D torus illustrates gluing, not the metric.",
     "version": "riemann-torus/1",
     "topic": "surfaces",
     "related": [
       "square-map",
       "mobius-lab"
-    ]
+    ],
+    "title": "Square torus"
   },
   "sensor-sensitivity": {
     "doc": "coplanar-sensor",
-    "question": "Which gap gives the largest magnitude of local sensitivity? Compare the slope in pF/mm with percentage sensitivity.",
+    "question": "Which gap gives the largest magnitude of sensitivity?",
     "check": "The sweep evaluates the existing homogeneous two-strip model at 81 gaps. A centered finite difference estimates dC/dg. It does not simulate a localized sample or measurement noise.",
     "version": "sensor-sensitivity/1",
     "topic": "fields",
     "related": [
       "coplanar-sensor",
       "coplanar-waveguide"
-    ]
+    ],
+    "title": "Sensor sensitivity"
   },
   "mobius-lab": {
     "doc": "mobius-lab",
-    "question": "Choose the line target, then the circle target. Which source point is sent to infinity, and can the inverse recover P?",
+    "question": "Where is the pole, and can the inverse recover P?",
     "check": "The default triple maps 1 → 0, i → 1 and −1 → ∞. The live chordal residual checks both the three correspondences and the inverse, including a pole. It is a numerical diagnostic, not a physical distance.",
     "version": "mobius-lab/1",
     "topic": "shapes",
     "related": [
       "disk-to-halfplane",
       "schwarz-christoffel-square"
+    ],
+    "title": "Möbius laboratory"
+  },
+  "catenoid": {
+    "doc": "surface-laboratory",
+    "title": "A soap film between two rings",
+    "question": "What shape connects two rings?",
+    "check": "Analytic metric identities are checked by finite differences; the folded patch additionally reports solver residual, triangle reversals and singular-value distortion.",
+    "version": "catenoid/1",
+    "topic": "surfaces",
+    "related": [
+      "surface-texture",
+      "cortical-flattening"
+    ]
+  },
+  "surface-texture": {
+    "doc": "surface-laboratory",
+    "title": "A flat texture on a curved surface",
+    "question": "Can a texture keep its angles on a curved object?",
+    "check": "Analytic metric identities are checked by finite differences; the folded patch additionally reports solver residual, triangle reversals and singular-value distortion.",
+    "version": "surface-texture/1",
+    "topic": "surfaces",
+    "related": [
+      "catenoid",
+      "cortical-flattening"
+    ]
+  },
+  "cortical-flattening": {
+    "doc": "surface-laboratory",
+    "title": "Unfolding a synthetic folded surface",
+    "question": "What does flattening a folded surface distort?",
+    "check": "Analytic metric identities are checked by finite differences; the folded patch additionally reports solver residual, triangle reversals and singular-value distortion.",
+    "version": "cortical-flattening/1",
+    "topic": "surfaces",
+    "related": [
+      "catenoid",
+      "surface-texture"
     ]
   }
 }

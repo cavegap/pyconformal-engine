@@ -1,0 +1,18 @@
+{
+  "generator": "Built-in image_gen",
+  "date": "2026-12-04",
+  "purpose": "Photorealistic illustrative materials for the home page; not measured experimental imagery.",
+  "assets": [
+    {
+      "file": "web/landing/hero-ceramic-mosaic.webp",
+      "prompt": "Use case: product-mockup. Asset type: square photographic texture for a real-time mathematical image-warp demonstration on the PyConformal website. Generate a high-quality straight-on orthographic close-up photograph of an elegant handmade ceramic mosaic surface, filling the entire square image edge to edge, with no perspective. A regular approximately 6 by 6 arrangement of small square glazed ceramic tiles, alternating muted jade, terracotta, ivory and deep teal, with narrow realistic off-white grout seams. Include subtle simple rounded geometric decorative strokes in contrasting glaze on a few tiles, sufficient asymmetry so a transformed image can clearly be matched to its original. Material richness: subtle glaze reflections, slight irregularities and realistic ceramic texture. Soft diffuse light, clear details, no harsh shadow or dramatic highlights. This image will actually be mapped pixel by pixel using z squared, so it must be a flat, continuous, full-bleed planar pattern, not a photograph of a curved surface, a mockup or an already distorted mosaic. No outer frame, room, wall context, text, lettering, numbers, logos or watermark. Output one square texture."
+    },
+    {
+      "generator": "Built-in image_gen",
+      "date": "2026-12-05",
+      "file": "web/landing/hero-heat-transfer.webp",
+      "prompt": "Use case: product-mockup. Asset type: photorealistic illustrative base for a scientifically labelled interactive heat-transfer model. Create a restrained, high-quality product photograph / physically realistic render, seen exactly from above with orthographic camera, all edges parallel to the image edges. A thin square brushed aluminum heat-spreader plate is centered. Its large flat square face is completely visible and unobstructed, unbroken, silver gray, with fine realistic metal grain and soft reflections. Along the entire LEFT edge is a narrow copper heater block in direct contact, with two short insulated reddish electrical leads leaving to the left. Along the entire RIGHT edge is an aluminum heat sink in direct contact, with realistic straight parallel cooling fins extending to the right. The plate itself remains precisely square. The top and bottom plate edges are free and clear. Scene on a very dark forest-green matte laboratory surface, soft studio lighting, realistic microtexture, understated shadows, no dramatic perspective. Leave enough margin around the apparatus to show heater and heat sink fully. Landscape composition, about 6:5 aspect ratio, center square plate face occupies about 55% of image width and 68% of image height. Neutral silver plate, warm copper heater, neutral aluminum fins, subtle red insulation wires. No heat map, thermal colors painted on the plate, arrows, particles, grid, text, numbers, labels, logos, watermark, smoke, steam, fire, people or hands. The software will overlay the actual ideal-model temperature field later. This is an illustrative apparatus render, not evidence of a laboratory measurement.",
+      "purpose": "Illustrative apparatus; not measured thermal imagery."
+    }
+  ]
+}

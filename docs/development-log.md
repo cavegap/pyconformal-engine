@@ -1,7 +1,18 @@
 # Development log
 
+## 6 December 2026 · Web laboratory 0.2.0-preview
+
+Expanded the gallery to 18 cases, including catenoid films, analytic texture charts and synthetic LSCM flattening. Revised learning, reproduction, notation, scope and credits. The repository now uses compact documentation indexes, conditional source citations and contribution templates for software, mathematics, applications and reader feedback. The Python package remains version 0.1.0a1.
+
+
 This log records local development, not published package releases.
 Version-control commits remain the authoritative file history.
+
+## 2026-12-05: interactive previews and figure readability
+
+Added linked shape and thermal previews with shared point correspondence, pause controls and reduced-motion support. Grouped example controls above full-width plots and kept thermal scales with their figures. Reviewed grids, coordinate labels and physical units across fifteen examples; corrected the logarithm grid and removed the extra fixed grid in the Möbius image.
+
+PNG exports retain visible legends and model notes. Reports use explanatory reading labels. Local CSS and JavaScript URLs follow content hashes to prevent stale presentation assets. Browser checks cover both languages, desktop and mobile layouts, shared cases and exported figures. Generated material illustrations retain their source prompts and are identified as illustrations rather than measured data.
 
 ## 2026-12-04: repository organization
 

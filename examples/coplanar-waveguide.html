@@ -66,8 +66,8 @@
 <label><input checked="" id="show-field" type="checkbox"/> Show field lines</label>
 </div>
 <canvas aria-label="Symmetric electric field lines lead from the central trace to the two ground planes." id="section" role="img"></canvas>
-<small id="dimensions"></small>
-</figure></div><aside aria-label="Controls and readings" class="parameter-rail"><section class="parameter-controls"><h2>Controls</h2><div class="controls">
+<small id="dimensions" aria-label="Cross-section dimensions"></small>
+</figure><p class="window-note">The frame uses x/a and y/a, with a = wₜ/2 + s. Physical widths and gaps are entered in mm. Field curves show electric-field direction, not a transformed Cartesian grid.</p></div><aside aria-label="Controls and readings" class="parameter-rail"><section class="parameter-controls"><h2>Controls</h2><div class="controls">
 <label>Trace width (mm) <input id="width" max="1000" min=".001" step="any" type="number" value="1"/></label>
 <label>Gap per side (mm) <input id="gap" max="1000" min=".001" step="any" type="number" value=".25"/></label>
 <label>Relative permittivity <input id="permittivity" max="30" min="1" step="any" type="number" value="4"/></label>
@@ -80,7 +80,7 @@
 <footer>Ideal quasi-TEM model with a uniform dielectric above and below, zero conductor thickness, infinite lateral grounds and no backside metal.
     <a href="../docs/coplanar-waveguide.md">Model and verification</a></footer>
 <nav aria-label="Example reading route" class="example-route"><a href="index.html">All examples</a><a href="../docs/coplanar-waveguide.md">Model and assumptions</a><a href="../docs/reproducibility.md">Reproduce</a><a href="../docs/sources-and-scope.md">Sources and scope</a></nav></main>
-<script>
+<script src="assets/js/plot-panel.js"></script><script>
   const byId = (id) => document.getElementById(id);
   const widthInput = byId("width");
   const gapInput = byId("gap");
@@ -230,6 +230,7 @@
     dimension(-k, k, "w");
     dimension(-1, -k, "s");
     dimension(k, 1, "s");
+    plotCoordinates(canvas,[-xLimit,xLimit,-yLimit,yLimit],project,['x/a','y/a']);
   }
 
   function inputs() {

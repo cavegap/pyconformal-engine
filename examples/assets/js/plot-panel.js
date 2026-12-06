@@ -38,3 +38,19 @@ window.plotPanel = function(canvas, bounds) {
   }
   return {ctx,project,line,label,dot,arrow,raster,grid,unit};
 };
+
+// Coordinate reference frames are independent of the transformed source grid.
+window.plotCoordinates=function(canvas,bounds,project,names){
+  const ctx=canvas.getContext('2d'),[l,r,b,t]=bounds,a=project([l,t]),z=project([r,b]);
+  const left=Math.max(24,a[0]),right=Math.min(canvas.clientWidth-38,z[0]),top=Math.max(25,a[1]),bottom=Math.min(canvas.clientHeight-25,z[1]);
+  if(right-left<40||bottom-top<40)return;
+  const step=span=>{const raw=span/4,p=10**Math.floor(Math.log10(raw)),q=raw/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;};
+  const format=(value,unit)=>Math.abs(value)<unit*1e-8?'0':Number(value.toPrecision(5)).toString();
+  const xAt=p=>l+(p-a[0])/(z[0]-a[0])*(r-l),yAt=p=>t-(p-a[1])/(z[1]-a[1])*(t-b);
+  ctx.save();ctx.setLineDash([]);ctx.strokeStyle='#7d8e91';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);ctx.lineTo(right,bottom);ctx.stroke();
+  const text=(value,x,y,align='left')=>{ctx.textAlign=align;ctx.strokeStyle='#fffdf7';ctx.lineWidth=4;ctx.strokeText(value,x,y);ctx.fillStyle='#405b61';ctx.fillText(value,x,y);};
+  ctx.font='11px system-ui';const dx=step(xAt(right)-xAt(left)),dy=step(yAt(top)-yAt(bottom));
+  for(let n=Math.ceil(xAt(left)/dx);n<=Math.floor(xAt(right)/dx);n++){const v=n*dx,x=project([v,b])[0];text(format(v,dx),x,bottom+17,'center');}
+  for(let n=Math.ceil(yAt(bottom)/dy);n<=Math.floor(yAt(top)/dy);n++){const v=n*dy,y=project([l,v])[1];if(y>top+10&&y<bottom-12)text(format(v,dy),left+5,y+4);}
+  ctx.font='bold 13px system-ui';text(names[0],right+7,bottom+3);text(names[1],left-14,top-8);ctx.restore();
+};

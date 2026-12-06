@@ -149,8 +149,8 @@
       ctx.fillText(String(tick), x - 4, size / 2 + 15);
       ctx.fillText(String(tick), size / 2 + 5, y + 3);
     }
-    ctx.fillText("Re", size - 22, size / 2 - 8);
-    ctx.fillText("Im", size / 2 + 6, 12);
+    ctx.fillText(canvas.id === "source" ? "x" : "u", size - 22, size / 2 - 8);
+    ctx.fillText(canvas.id === "source" ? "y" : "v", size / 2 + 6, 12);
     path(shapes[0], "#9d4c40", 1.6, "#da9b8e55");
     path(shapes[1], "#256d60", 1.6, "#69b6a15c");
 

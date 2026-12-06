@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import unquote, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 import markdown
 from latex2mathml.converter import convert
@@ -32,6 +32,26 @@ POLICY = (
     "frame-src 'none'; worker-src 'none'; media-src 'none'; "
     "base-uri 'none'; form-action 'none'"
 )
+
+
+def version_assets(content: str, page: Path, output: Path) -> str:
+    """Refresh local CSS and JavaScript URLs when their published bytes change."""
+
+    def replace(match: re.Match[str]) -> str:
+        prefix, value = match.groups()
+        parts = urlsplit(html.unescape(value))
+        if parts.scheme or parts.netloc or Path(parts.path).suffix not in {".css", ".js"}:
+            return match[0]
+        asset = (page.parent / unquote(parts.path)).resolve()
+        if not asset.is_relative_to(output.resolve()) or not asset.is_file():
+            return match[0]
+        digest = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+        query = [(key, item) for key, item in parse_qsl(parts.query) if key != "v"]
+        query.append(("v", digest))
+        url = urlunsplit(parts._replace(query=urlencode(query)))
+        return prefix + html.escape(url, quote=True) + '"'
+
+    return re.sub(r'((?:href|src)=")([^"]+)"', replace, content)
 
 
 def mathml(tex: str, display: bool = False) -> str:
@@ -338,12 +358,63 @@ def rewrite(content: str, source: Path, root: Path) -> str:
     return "".join(parser.parts)
 
 
+def page_introduction(body: str, source: Path, root: Path) -> str:
+    """Use the gallery's question-and-preview introduction throughout the companion."""
+    heading = re.search(r"<h1\b[^>]*>.*?</h1>", body, re.DOTALL)
+    if heading is None:
+        return body
+    questions = {
+        "explore": "What would you like to understand?",
+        "reproducibility": "What would you like to reproduce?",
+        "sources-and-scope": "Where does each result come from?",
+        "notation": "What do the symbols mean?",
+    }
+    title = html.unescape(re.sub(r"<[^>]+>", "", heading[0]))
+    question = questions.get(source.stem, title)
+    rendered_heading = re.sub(
+        r"(<h1\b[^>]*>).*?(</h1>)",
+        lambda match: match[1] + html.escape(question) + match[2],
+        heading[0],
+        flags=re.DOTALL,
+    )
+    description = re.match(
+        r'\s*(<p\b[^>]*>.*?</p>|<div class="sources-overview"[^>]*>.*?</div>)',
+        body[heading.end() :],
+        re.DOTALL,
+    )
+    excerpt = description[1] if description else ""
+    if excerpt.startswith('<div class="sources-overview"'):
+        excerpt = re.sub(r"^<div[^>]*>|</div>$", "", excerpt).strip()
+    end = heading.end() + (description.end() if description else 0)
+    preview = {
+        "explore": "learn",
+        "reproducibility": "reproduce",
+        "sources-and-scope": "sources",
+    }.get(source.stem, "notation")
+    artwork = root / f"web/landing/intro-{preview}.svg"
+    art = artwork.read_text(encoding="utf-8").strip() if artwork.is_file() else ""
+    header = (
+        '<header class="page-intro"><div class="page-intro-copy">'
+        '<p class="page-intro-kicker">'
+        + html.escape(title)
+        + "</p>"
+        + rendered_heading
+        + excerpt
+        + "</div>"
+        + art
+        + "</header>"
+    )
+    return body[: heading.start()] + header + body[end:]
+
+
 def document(content: str, source: Path, root: Path) -> str:
     """Render a Markdown companion page with shared navigation and typography."""
-    body = markdown.markdown(content, extensions=["tables", "fenced_code", "toc", MathExtension()])
-    body = body.replace("<table>", '<div class="table-scroll"><table>').replace(
-        "</table>", "</table></div>"
+    body = markdown.markdown(
+        content, extensions=["tables", "fenced_code", "toc", "md_in_html", MathExtension()]
     )
+    body = re.sub(r"<table(\s[^>]*)?>", r'<div class="table-scroll"><table\1>', body)
+    body = body.replace("</table>", "</table></div>")
+    body = page_introduction(body, source, root)
     title = next(
         (line.lstrip("# ") for line in content.splitlines() if line.startswith("# ")),
         source.stem,
@@ -358,7 +429,7 @@ def document(content: str, source: Path, root: Path) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)} | PyConformal Engine</title><link rel="stylesheet" href="{root_link("assets/site.css")}"><link rel="stylesheet" href="{root_link("assets/math.css")}"></head>
 <body><header class="site-header"><a class="brand" href="{root_link("index.html")}">PyConformal Engine</a>
-<nav aria-label="Main"><a href="{root_link("examples/index.html")}">Gallery</a><a href="{root_link("docs/thesis-guide.html")}">Learn</a><a href="{root_link("docs/reproducibility.html")}">Reproduce</a><a href="{root_link("docs/sources-and-scope.html")}">Sources and scope</a><a href="{REPOSITORY}">GitHub</a></nav></header>
+<nav aria-label="Main"><a href="{root_link("examples/index.html")}">Gallery</a><a href="{root_link("docs/explore.html")}">Learn</a><a href="{root_link("docs/reproducibility.html")}">Reproduce</a><a href="{root_link("docs/sources-and-scope.html")}">Sources and scope</a><a href="{REPOSITORY}">GitHub</a></nav></header>
 <main class="document"><p class="breadcrumb"><a href="{root_link("index.html")}">Home</a> / Companion</p>
 {body}
 <p class="source-link"><a href="{source_url}">Read this page in the repository</a></p></main>
@@ -565,6 +636,7 @@ def build(root: Path = ROOT) -> Path:
                     ".css",
                     ".js",
                     ".jpg",
+                    ".webp",
                     ".svg",
                     ".json",
                     ".bib",
@@ -576,6 +648,9 @@ def build(root: Path = ROOT) -> Path:
                 if source.suffix == ".svg" and relative not in {
                     Path("web/landing/pyconformal-mark.svg"),
                     Path("web/landing/pyconformal-symbol.svg"),
+                    Path("web/landing/learn-shapes.svg"),
+                    Path("web/landing/learn-fields.svg"),
+                    Path("web/landing/learn-maps.svg"),
                     Path("web/landing/pyconformal-wordmark-dark.svg"),
                     Path("web/landing/pyconformal-wordmark-light.svg"),
                 }:
@@ -620,7 +695,9 @@ def build(root: Path = ROOT) -> Path:
             editions(staging, root)
         for page in staging.rglob("*.html"):
             page.write_text(
-                harden_page(page.read_text(encoding="utf-8"), page, staging),
+                version_assets(
+                    harden_page(page.read_text(encoding="utf-8"), page, staging), page, staging
+                ),
                 encoding="utf-8",
             )
         audit_publication(staging)

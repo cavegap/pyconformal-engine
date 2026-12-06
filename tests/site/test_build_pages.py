@@ -8,6 +8,7 @@ from scripts.build_pages import (
     public_link,
     rewrite,
     validate_site,
+    version_assets,
 )
 
 
@@ -60,6 +61,7 @@ def test_allowlisted_build_excludes_secrets_and_rebuilds(tmp_path: Path) -> None
     for relative in (
         "examples/index.html",
         "docs/thesis-guide.md",
+        "docs/explore.md",
         "docs/exercises.md",
         "docs/reproducibility.md",
         "docs/sources-and-scope.md",
@@ -73,6 +75,7 @@ def test_allowlisted_build_excludes_secrets_and_rebuilds(tmp_path: Path) -> None
         "examples/index.html",
         "docs/guide.md",
         "docs/thesis-guide.md",
+        "docs/explore.md",
         "docs/exercises.md",
         "docs/reproducibility.md",
         "docs/sources-and-scope.md",
@@ -110,3 +113,78 @@ def test_landing_assets_publish_only_reviewed_types(tmp_path: Path) -> None:
     manifest.write_text(json.dumps(sources), encoding="utf-8")
     with pytest.raises(ValueError, match="Unreviewed web asset"):
         build(tmp_path)
+
+
+def test_asset_version_follows_content_and_preserves_navigation(tmp_path: Path) -> None:
+    asset = tmp_path / "style.css"
+    asset.write_text("body{color:green}", encoding="utf-8")
+    page = tmp_path / "index.html"
+    source = '<link href="style.css?mode=read#palette"><a href="notes.html">Notes</a>'
+    first = version_assets(source, page, tmp_path)
+    assert "mode=read&amp;v=" in first
+    assert '#palette"' in first
+    assert '<a href="notes.html">Notes</a>' in first
+    assert version_assets(first, page, tmp_path) == first
+    asset.write_text("body{color:blue}", encoding="utf-8")
+    assert version_assets(source, page, tmp_path) != first
+    script = tmp_path / "run.js"
+    script.write_text("const value=1;", encoding="utf-8")
+    assert "?v=" in version_assets('<script src="run.js"></script>', page, tmp_path)
+    external = '<script src="https://example.org/run.js"></script>'
+    assert version_assets(external, page, tmp_path) == external
+
+
+def test_document_wraps_tables_with_attributes(tmp_path: Path) -> None:
+    from scripts.build_pages import document
+
+    rendered = document(
+        '# Scope\n\n<table class="scope-table"><tbody><tr><td>Model</td></tr></tbody></table>',
+        tmp_path / "scope.md",
+        tmp_path,
+    )
+    assert '<div class="table-scroll"><table class="scope-table">' in rendered
+    assert "</tbody></table></div>" in rendered
+    assert rendered.count('class="table-scroll"') == 1
+
+
+def test_github_math_in_layout_container_remains_native_mathml(tmp_path: Path) -> None:
+    from scripts.build_pages import document
+
+    source = (
+        '# Mathematics\n\n<div class="sources-thermal" markdown="1">\n\n'
+        "The map is $w=f(z)$.\n\n$$\nf(z)=z^2\n$$\n\n</div>\n"
+    )
+    rendered = document(source, tmp_path / "math.md", tmp_path)
+    assert rendered.count("<math ") == 2
+    assert 'class="sources-thermal"' in rendered
+    assert "data-tex=" not in source
+    assert "$w=f(z)$" not in rendered
+
+
+def test_page_introduction_keeps_heading_anchor_and_following_content(tmp_path: Path) -> None:
+    from scripts.build_pages import page_introduction
+
+    body = '<h1 id="learn">Learn</h1><p>Predict, then explore.</p><section>Case</section>'
+    rendered = page_introduction(body, tmp_path / "explore.md", tmp_path)
+    assert 'class="page-intro"' in rendered
+    assert '<h1 id="learn">What would you like to understand?</h1>' in rendered
+    assert "Predict, then explore." in rendered
+    assert rendered.index("</header>") < rendered.index("<section>Case</section>")
+
+
+def test_questions_use_distinct_representative_previews() -> None:
+    from scripts.build_pages import ROOT, page_introduction
+
+    previews = []
+    for source, theme in [
+        ("explore", "learn"),
+        ("reproducibility", "reproduce"),
+        ("sources-and-scope", "sources"),
+        ("notation", "notation"),
+    ]:
+        rendered = page_introduction(
+            "<h1>Question</h1><p>Introduction</p>", ROOT / "docs" / f"{source}.md", ROOT
+        )
+        assert f"gallery-intro-art intro-{theme}" in rendered
+        previews.append(rendered[rendered.index("<svg") : rendered.index("</svg>")])
+    assert len(set(previews)) == 4

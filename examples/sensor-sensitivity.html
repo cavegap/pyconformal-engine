@@ -53,13 +53,13 @@
 <section aria-label="How to explore this example" class="example-guide"><h2>How to explore this example</h2><ol><li><strong>Choose an interval</strong><p>Set the minimum and maximum gap with width, length and uniform permittivity.</p></li><li><strong>Inspect a geometry</strong><p>Choose a gap inside the interval. The copper marker and sensitivity readings follow this case.</p></li><li><strong>Compare and export</strong><p>Keep A, change an input and compare. Download CSV for all 81 samples or download the figure.</p></li></ol><p class="guide-limit">Sensitivity is a derivative of the ideal model, not a sensor detection limit. Noise and localized materials require additional models and calibration.</p></section><div class="interactive-workspace"><div class="visual-stage"><figure>
 <figcaption>Capacitance versus electrode gap</figcaption><p class="sweep-summary" id="sweep-summary"></p><canvas id="sweep" role="slider" tabindex="0" aria-describedby="sweep-interaction" aria-label="Capacitance curve for 81 electrode gaps; the selected case is marked in copper"></canvas>
 <p class="sweep-help" id="sweep-interaction">Choose a gap on the curve. Use left and right arrows, or Home and End, when the plot has focus. The dashed copper segment shows the local tangent.</p><p class="sweep-result" id="sweep-reading"></p></figure><div class="sweep-table"><table><caption>Selected samples · CSV includes all 81</caption><thead><tr><th>Gap (mm)</th><th>Capacitance (pF)</th></tr></thead><tbody id="sample-body"></tbody></table></div></div>
-<aside class="parameter-rail" aria-label="Controls and readings"><section class="parameter-controls"><h2>Controls</h2><div class="controls">
-<label>Electrode width (mm)<input id="width" type="number" min=".001" max="1000" step="any" value="1"></label>
-<label>Electrode length (mm)<input id="length" type="number" min=".001" max="1000" step="any" value="20"></label>
-<label>Relative permittivity<input id="permittivity" type="number" min="1" max="30" step="any" value="3"></label>
-<label>Minimum gap (mm)<input id="gap-min" type="number" min=".001" max="1000" step="any" value=".1"></label>
-<label>Maximum gap (mm)<input id="gap-max" type="number" min=".001" max="1000" step="any" value="2"></label>
-<label>Selected gap (mm)<input id="gap" type="number" min=".001" max="1000" step="any" value=".25"></label>
+<aside class="parameter-rail" aria-label="Controls and readings"><section class="parameter-controls"><h2>Controls</h2><div class="controls sensitivity-controls">
+<label><span>Electrode width (mm)</span><input id="width" type="number" min=".001" max="1000" step="any" value="1"></label>
+<label><span>Electrode length (mm)</span><input id="length" type="number" min=".001" max="1000" step="any" value="20"></label>
+<label><span>Relative permittivity</span><input id="permittivity" type="number" min="1" max="30" step="any" value="3"></label>
+<label><span>Minimum gap (mm)</span><input id="gap-min" type="number" min=".001" max="1000" step="any" value=".1"></label>
+<label><span>Maximum gap (mm)</span><input id="gap-max" type="number" min=".001" max="1000" step="any" value="2"></label>
+<label><span>Selected gap (mm)</span><input id="gap" type="number" min=".001" max="1000" step="any" value=".25"></label>
 </div></section><div class="live-results"><dl><div><dt>Capacitance for this length</dt><dd id="total"></dd></div><div><dt>Local sensitivity dC/dg</dt><dd id="sensitivity"></dd></div><div><dt>Elasticity (g/C) dC/dg</dt><dd id="elasticity"></dd></div></dl><p id="status" role="status"></p></div></aside></div>
 <footer>Zero-thickness strips in a uniform dielectric. The length
     estimate uses the two-dimensional solution and omits longitudinal end

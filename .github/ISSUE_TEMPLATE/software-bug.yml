@@ -1,0 +1,30 @@
+name: Software bug
+description: Report a reproducible browser, Python or rendering failure.
+title: "[Bug] "
+body:
+  - type: input
+    id: case
+    attributes:
+      label: Page, case link or Python function
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps or minimal code to reproduce
+      description: Include parameter values and the code revision if known.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-observed
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and version, operating system, or Python and package versions.
+    validations:
+      required: true

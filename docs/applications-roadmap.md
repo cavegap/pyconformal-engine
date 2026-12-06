@@ -29,6 +29,9 @@ the [development log](development-log.md) when an example changes.
 | Available | [Global Peirce quincuncial graticule](peirce-global.md) | The hemispheres join along the equator. Tests verify paired cut edges and the four south-pole copies. A 432-point comparison checks agreement with PROJ. |
 | Available | [Global Peirce lunar mosaic](peirce-mosaic.md) | Inverse-sampled LROC imagery with four crater markers and a local-scale panel. Tests cover both hemispheres, poles, cut pairs and raster wrapping. |
 | Available | [Recovered lunar outlines](lunar-thesis-outlines.md) | Follow the same boundary point from sphere to Mercator and through square, cube, Log(1+z) or Peirce, with the archival registration limits stated. |
+| Available | [Film between rings](../examples/catenoid.html) | Exact conformal catenoid chart, ring-radius and metric checks, area comparison and ideal stability branches; no rupture dynamics. |
+| Available | [Texture charts on sphere and cylinder](../examples/surface-texture.html) | Linked procedural pattern and point, exact chart metric, separate length/area scales and explicit seam or chart boundary. |
+| Available | [Synthetic folded-surface flattening](../examples/cortical-flattening.html) | Independent educational LSCM fit with planar reference, singular-value distortion, solver residual and triangle-reversal count; no anatomical data. |
 
 ## Peirce quincuncial projection
 

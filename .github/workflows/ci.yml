@@ -117,6 +117,12 @@ jobs:
           node-version: "24"
       - name: Install verified site build dependencies
         run: python -m pip install --require-hashes -r requirements/site.txt
+      - name: Check direct script inventory
+        run: python scripts/example_dependencies.py
+      - name: Check gallery fallback parity
+        run: node scripts/build_gallery_previews.cjs
+      - name: Check surface geometry and numerical models
+        run: node scripts/check_surface_models.cjs
       - name: Build math and audit publication
         run: python scripts/build_pages.py
       - name: Exercise the restrictive policy and demos in a browser

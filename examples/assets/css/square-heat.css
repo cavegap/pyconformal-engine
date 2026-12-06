@@ -1,0 +1,18 @@
+/* Thermal reference layout: the scale belongs to its plot at every width. */
+*{box-sizing:border-box}body{margin:0;background:#f6f0e4;color:#243e36;font:16px/1.6 system-ui}main{max-width:1250px;margin:auto;padding:28px}h1{font:500 clamp(32px,5vw,58px)/1.1 Georgia,serif}a{color:#246b51}button,input{font:inherit}button{background:#fffdf7;padding:8px;border:1px solid #9cae92;border-radius:6px}input{min-width:0;accent-color:#246b51}label{display:grid}canvas{width:100%;aspect-ratio:1;display:block}#source{aspect-ratio:1.75}output{display:block}
+#thermal-workspace .thermal-stage{container-type:inline-size}
+#thermal-workspace .thermal-planes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#thermal-workspace .thermal-plot{margin:0;padding:14px;background:#fffdf7;border:1px solid #cfc8ad;border-radius:10px;min-width:0}
+#thermal-workspace figcaption{text-align:center;font:600 clamp(17px,1.6vw,21px)/1.35 Georgia,serif;margin-bottom:10px;min-height:2.7em;display:flex;align-items:center;justify-content:center}
+#thermal-workspace .interaction-badge{font-size:.75rem!important;letter-spacing:.02em;margin-bottom:8px!important}
+#thermal-workspace canvas.temperature-scale{height:84px;aspect-ratio:auto;margin:8px 0 0}
+#thermal-workspace .thermal-note{margin:5px 0 0;font:.875rem/1.6 system-ui;color:#496354}
+#thermal-workspace .thermal-reading{padding:14px 16px;margin-top:16px;background:#edf0de;border:1px solid #cbd2b3;border-radius:8px}
+#thermal-workspace .thermal-reading strong{font:600 1.05rem/1.5 Georgia,serif}
+#thermal-workspace #temperature-value{font:650 1.4rem/1.5 ui-monospace,monospace;color:#0a4f3c;margin:4px 0}
+#thermal-workspace #readout{font:.875rem/1.7 ui-monospace,monospace;overflow-wrap:anywhere;padding:0}
+#thermal-workspace .thermal-reading p,#thermal-workspace .thermal-control-note{font:.875rem/1.6 system-ui;color:#496354;margin:8px 0 0}
+#thermal-workspace .thermal-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+#thermal-workspace .thermal-presets #reset{grid-column:1/-1}
+@container(max-width:640px){#thermal-workspace .thermal-planes{grid-template-columns:1fr}#thermal-workspace figcaption{min-height:0;display:block}}
+@media(max-width:760px){#thermal-workspace .parameter-controls{max-height:none;overflow:visible}#thermal-workspace .parameter-controls>h2{display:none}#thermal-workspace .thermal-presets{grid-template-columns:repeat(3,minmax(0,1fr))}#thermal-workspace .thermal-presets #reset{grid-column:auto}#thermal-workspace .thermal-control-note{display:none}#thermal-workspace .parameter-controls .controls{margin-bottom:8px}#thermal-workspace .thermal-plot{padding:12px}#thermal-workspace .thermal-reading{padding:12px}}
