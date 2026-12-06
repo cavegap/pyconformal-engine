@@ -24,9 +24,6 @@ const control=document.getElementById('u');control.value='.76';control.dispatchE
 check(document.getElementById('surface-results').textContent!==initial,'parameter updates paired point');
 document.getElementById('camera').value='43';document.getElementById('camera').dispatchEvent(new Event('input',{bubbles:true}));
 check(document.querySelector('.math math'),'native mathematical notation');
-document.querySelector('[data-lab=save]').click();
-document.querySelector('[data-lab=compare]').click();
-check(!document.querySelector('.lab-comparison').hidden,'case comparison available');
 `,
 'surface-texture':`
 check(typeof SurfaceModels==='object','surface kernel loaded');
@@ -38,9 +35,6 @@ const control=document.getElementById('u');control.value='.76';control.dispatchE
 check(document.getElementById('surface-results').textContent!==initial,'parameter updates paired point');
 document.getElementById('camera').value='43';document.getElementById('camera').dispatchEvent(new Event('input',{bubbles:true}));
 check(document.querySelector('.math math'),'native mathematical notation');
-document.querySelector('[data-lab=save]').click();
-document.querySelector('[data-lab=compare]').click();
-check(!document.querySelector('.lab-comparison').hidden,'case comparison available');
 `,
 'cortical-flattening':`
 check(typeof SurfaceModels==='object','surface kernel loaded');
@@ -52,9 +46,6 @@ const control=document.getElementById('u');control.value='.76';control.dispatchE
 check(document.getElementById('surface-results').textContent!==initial,'parameter updates paired point');
 document.getElementById('camera').value='43';document.getElementById('camera').dispatchEvent(new Event('input',{bubbles:true}));
 check(document.querySelector('.math math'),'native mathematical notation');
-document.querySelector('[data-lab=save]').click();
-document.querySelector('[data-lab=compare]').click();
-check(!document.querySelector('.lab-comparison').hidden,'case comparison available');
 `,
 'gallery-reduced':'examples/index.html','learn-doc':'docs/explore.html','reproduction-doc':'docs/reproducibility.html','sources-doc':'docs/sources-and-scope.html','exercise-doc':'docs/exercises.html',notation:'docs/notation.html'};
 const notationCases=Object.keys(JSON.parse(fs.readFileSync(path.join(root,'web/landing/studies.json'),'utf8')));

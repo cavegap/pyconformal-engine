@@ -1,6 +1,6 @@
 # Mathematical notation and conventions
 
-This guide covers the fifteen interactive cases and exercises E1–E10. Start with the section for your case, then follow its example and exercise links. The formulas below state the coordinates, domains and units they use.
+This guide covers the eighteen interactive cases and exercises E1–E10. Start with the section for your case, then follow its example and exercise links. The formulas below state the coordinates, domains and units they use.
 
 ## Reading symbols in context
 
@@ -400,3 +400,12 @@ E=\langle X_u,X_u\rangle,\quad F=\langle X_u,X_v\rangle,\quad G=\langle X_v,X_v\
 $$
 
 In the folded-patch example, K denotes a triangle's largest singular value divided by its smallest singular value. This distortion ratio is distinct from the elliptic integral K(k) used in other examples. A_T denotes source triangle area; ξ and η are local orthonormal coordinates. A small linear-system residual does not imply K = 1.
+
+
+[Catenoid chart and stability](../examples/catenoid.html)
+
+
+[Sphere and cylinder texture charts](../examples/surface-texture.html)
+
+
+[Synthetic LSCM chart and distortion](../examples/cortical-flattening.html)
