@@ -159,3 +159,14 @@ def test_github_math_in_layout_container_remains_native_mathml(tmp_path: Path) -
     assert 'class="sources-thermal"' in rendered
     assert "data-tex=" not in source
     assert "$w=f(z)$" not in rendered
+
+
+def test_page_introduction_keeps_heading_anchor_and_following_content(tmp_path: Path) -> None:
+    from scripts.build_pages import page_introduction
+
+    body = '<h1 id="learn">Learn</h1><p>Predict, then explore.</p><section>Case</section>'
+    rendered = page_introduction(body, tmp_path / "explore.md", tmp_path)
+    assert 'class="page-intro"' in rendered
+    assert '<h1 id="learn">What would you like to understand?</h1>' in rendered
+    assert "Predict, then explore." in rendered
+    assert rendered.index("</header>") < rendered.index("<section>Case</section>")

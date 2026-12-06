@@ -358,6 +358,58 @@ def rewrite(content: str, source: Path, root: Path) -> str:
     return "".join(parser.parts)
 
 
+def page_introduction(body: str, source: Path, root: Path) -> str:
+    """Use the gallery's question-and-preview introduction throughout the companion."""
+    heading = re.search(r"<h1\b[^>]*>.*?</h1>", body, re.DOTALL)
+    if heading is None:
+        return body
+    questions = {
+        "explore": "What would you like to understand?",
+        "reproducibility": "What would you like to reproduce?",
+        "sources-and-scope": "Where does each result come from?",
+        "notation": "What do the symbols mean?",
+    }
+    title = html.unescape(re.sub(r"<[^>]+>", "", heading[0]))
+    question = questions.get(source.stem, title)
+    rendered_heading = re.sub(
+        r"(<h1\b[^>]*>).*?(</h1>)",
+        lambda match: match[1] + html.escape(question) + match[2],
+        heading[0],
+        flags=re.DOTALL,
+    )
+    description = re.match(
+        r'\s*(<p\b[^>]*>.*?</p>|<div class="sources-overview"[^>]*>.*?</div>)',
+        body[heading.end() :],
+        re.DOTALL,
+    )
+    excerpt = description[1] if description else ""
+    if excerpt.startswith('<div class="sources-overview"'):
+        excerpt = re.sub(r"^<div[^>]*>|</div>$", "", excerpt).strip()
+    end = heading.end() + (description.end() if description else 0)
+    gallery = root / "examples/index.html"
+    art = ""
+    if gallery.is_file():
+        match = re.search(
+            r'<svg class="gallery-intro-art"[^>]*>.*?</svg>',
+            gallery.read_text(encoding="utf-8"),
+            re.DOTALL,
+        )
+        if match:
+            art = match[0]
+    header = (
+        '<header class="page-intro"><div class="page-intro-copy">'
+        '<p class="page-intro-kicker">'
+        + html.escape(title)
+        + "</p>"
+        + rendered_heading
+        + excerpt
+        + "</div>"
+        + art
+        + "</header>"
+    )
+    return body[: heading.start()] + header + body[end:]
+
+
 def document(content: str, source: Path, root: Path) -> str:
     """Render a Markdown companion page with shared navigation and typography."""
     body = markdown.markdown(
@@ -365,6 +417,7 @@ def document(content: str, source: Path, root: Path) -> str:
     )
     body = re.sub(r"<table(\s[^>]*)?>", r'<div class="table-scroll"><table\1>', body)
     body = body.replace("</table>", "</table></div>")
+    body = page_introduction(body, source, root)
     title = next(
         (line.lstrip("# ") for line in content.splitlines() if line.startswith("# ")),
         source.stem,

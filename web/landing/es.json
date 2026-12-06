@@ -2769,7 +2769,7 @@
   "Explore PyConformal | PyConformal Engine": "Explora PyConformal | PyConformal Engine",
   "Keep the complete checkout or the complete built website when using these examples offline. The table lists direct local JavaScript references in each source HTML; it is not a minimal download manifest.": "Conserva la copia completa del repositorio o el sitio web construido completo para usar estos ejemplos sin conexión. La tabla enumera las referencias directas a JavaScript local de cada HTML fuente; no es una lista mínima de archivos para descargar.",
   "Keep the CSS, numerical data and images as well. In particular, the heat example uses assets/css/square-heat.css, and lunar pages load local data and image tiles from their scripts. Do not flatten the assets subfolders. Shared language and case tools are added by the complete website build.": "Conserva también los archivos CSS, los datos numéricos y las imágenes. En particular, el ejemplo térmico usa assets/css/square-heat.css, y las páginas lunares cargan datos e imágenes locales desde sus scripts. No aplanes las subcarpetas de assets. La construcción completa del sitio añade las herramientas compartidas de idioma y casos.",
-  "The inventory is checked against all fifteen HTML entry points by the site tests. After changing a script reference, regenerate it with the command below.": "Las pruebas del sitio contrastan el inventario con los quince HTML de entrada. Después de cambiar una referencia a un script, regenera la tabla con el siguiente comando.",
+  "The inventory is checked against all eighteen HTML entry points by the site tests. After changing a script reference, regenerate it with the command below.": "Las pruebas del sitio contrastan el inventario con los dieciocho HTML de entrada. Después de cambiar una referencia a un script, regenera la tabla con el siguiente comando.",
   "Direct local scripts": "Scripts locales directos",
   "Inline drawing code": "Código de dibujo integrado en el HTML",
   "Reading symbols in context": "Cómo leer los símbolos en contexto",
@@ -3476,5 +3476,9 @@
   "This guide covers the eighteen interactive cases and exercises E1–E10. Start with the section for your case, then follow its example and exercise links. The formulas below state the coordinates, domains and units they use.": "Esta guía abarca los dieciocho casos interactivos y los ejercicios E1–E10. Empieza por la sección de tu caso y sigue sus enlaces al ejemplo y al ejercicio. Las fórmulas indican las coordenadas, los dominios y las unidades que utilizan.",
   "Catenoid chart and stability": "Carta del catenoide y estabilidad",
   "Sphere and cylinder texture charts": "Cartas de textura de esfera y cilindro",
-  "Synthetic LSCM chart and distortion": "Carta LSCM sintética y distorsión"
+  "Synthetic LSCM chart and distortion": "Carta LSCM sintética y distorsión",
+  "What would you like to understand?": "¿Qué te gustaría comprender?",
+  "What would you like to reproduce?": "¿Qué te gustaría reproducir?",
+  "Where does each result come from?": "¿De dónde viene cada resultado?",
+  "What do the symbols mean?": "¿Qué significan los símbolos?"
 }

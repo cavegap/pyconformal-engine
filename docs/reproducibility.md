@@ -211,7 +211,7 @@ Keep the CSS, numerical data and images as well. In particular, the heat example
 | [Unfolding a synthetic folded surface](../examples/cortical-flattening.html) | `assets/js/surface-models.js`, `assets/js/surface-lab.js` |
 <!-- example-scripts:end -->
 
-The inventory is checked against all fifteen HTML entry points by the site tests. After changing a script reference, regenerate it with the command below.
+The inventory is checked against all eighteen HTML entry points by the site tests. After changing a script reference, regenerate it with the command below.
 
 ```bash
 python scripts/example_dependencies.py --write

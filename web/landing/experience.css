@@ -98,3 +98,16 @@ body.page-landing>main,body.page-gallery>main,body.page-example>main,body.page-d
 body.page-landing>main,body.page-gallery>main,body.page-example>main{width:100%}
 body>.site-footer{flex:0 0 auto;width:100%;margin-block:0}
 .page-landing>header,.page-gallery>.site-header,.page-document>.site-header{width:100%}
+
+/* One visual language for discovery, learning, reproduction and references. */
+.page-document main.document,.page-gallery main.gallery-main{width:100%;max-width:1280px;padding:28px clamp(20px,2.5vw,36px) 40px;margin:0 auto;border:0;border-radius:0;background:transparent}
+.page-document .document>.breadcrumb{margin:0 0 18px}
+.page-document .page-intro{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;align-items:center;background:linear-gradient(115deg,#153f32,#315d48);border:1px solid #527b62;border-radius:16px;padding:24px 28px;margin:0 0 24px;color:#fff3db}
+.page-intro-copy{min-width:0}.page-document .document .page-intro h1{font:500 clamp(36px,4vw,52px)/1.1 Georgia,serif;letter-spacing:-.03em;color:#fff3db;margin:10px 0 16px;text-wrap:pretty}
+.page-intro-kicker{font:750 12px/1.5 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#ecc17e;margin:0}
+.page-intro-copy>p:not(.page-intro-kicker){font-size:17px;line-height:1.65;margin:0;color:#f6efdf;max-width:none}
+.page-document .document>h2,.page-gallery .gallery-main>h2{font:500 30px/1.2 Georgia,serif;margin:30px 0 14px}
+.learn-path,.repro-asset,.source-group,.source-assets>section{border-radius:8px;background:#fffaf2}
+.document .learn-path h2,.document .repro-asset h3,.document .source-group h3,.document .source-assets h3{font-size:24px;line-height:1.25;text-wrap:pretty}
+.repro-entry a,.sources-shortcuts a{border-radius:8px;background:#fffaf2}
+@media(max-width:650px){.page-document main.document,.page-gallery main.gallery-main{padding:20px}.page-document .page-intro{grid-template-columns:minmax(0,1fr) 95px;padding:20px;gap:10px 16px}.page-intro-copy{display:contents}.page-intro-kicker{grid-column:1}.page-document .document .page-intro h1{grid-column:1;font-size:36px}.page-intro-copy>p:not(.page-intro-kicker){grid-column:1/-1;font-size:16px}.page-document .page-intro .gallery-intro-art{grid-column:2;grid-row:1/3}.page-document .document>h2,.page-gallery .gallery-main>h2{font-size:28px}}
