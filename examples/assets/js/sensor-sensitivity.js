@@ -28,9 +28,9 @@
     for(let j=0;j<=4;j+=stride){const g=min+(max-min)*j/4,x=xy([g,0])[0],label=xTicks[j],size=ctx.measureText(label).width;ctx.fillText(label,Math.max(4,Math.min(w-size-4,x-size/2)),bottom+20);}
     ctx.strokeStyle='#0a4f3c';ctx.lineWidth=2.5;ctx.beginPath();samples.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](...xy(p)));ctx.stroke();
     const local=.09*(max-min),ends=[Math.max(min,values[5]-local),Math.min(max,values[5]+local)];
-    ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();ctx.strokeStyle='#bd6647';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();
+    ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();ctx.strokeStyle='#9d472a';ctx.lineWidth=2.5;ctx.setLineDash([7,4]);ctx.beginPath();
     ends.forEach((g,i)=>ctx[i?'lineTo':'moveTo'](...xy([g,result.C+result.slope*(g-values[5])])));ctx.stroke();ctx.restore();
-    const p=xy([values[5],result.C]);ctx.fillStyle='#bd6647';ctx.beginPath();ctx.arc(...p,5,0,2*Math.PI);ctx.fill();
+    const p=xy([values[5],result.C]);ctx.beginPath();ctx.arc(...p,10,0,2*Math.PI);ctx.fillStyle='#fffdf7';ctx.fill();ctx.beginPath();ctx.arc(...p,7,0,2*Math.PI);ctx.fillStyle='#bd6647';ctx.fill();ctx.strokeStyle='#5d301f';ctx.lineWidth=1.5;ctx.stroke();
   }
   function render() {
     const inputs=['width','gap-min','gap-max','length','permittivity','gap'].map($),values=inputs.map(e=>Number(e.value));

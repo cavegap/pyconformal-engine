@@ -14,8 +14,84 @@ child.on('error',error=>{stderr+=error.message;});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
 const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),relative=decodeURIComponent(url.pathname),file=path.resolve(site,'.'+relative+(relative.endsWith('/')?'index.html':''));if(!file.startsWith(site+path.sep))throw Error('Forbidden path');if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return;}const body=fs.readFileSync(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(req.method==='HEAD'?undefined:body);}catch{res.writeHead(404);res.end();}});
-const routeMap={landing:'index.html','landing-reduced':'index.html',gallery:'examples/index.html','sources-doc':'docs/sources-and-scope.html','exercise-doc':'docs/exercises.html',notation:'docs/notation.html'};
+const routeMap={landing:'index.html','landing-reduced':'index.html',gallery:'examples/index.html','catenoid':`
+check(typeof SurfaceModels==='object','surface kernel loaded');
+check(document.querySelectorAll('.surface-views canvas').length===2,'paired surface views');
+check(document.querySelectorAll('.surface-results dd').length>=5,'live mathematical diagnostics');
+check(document.querySelectorAll('.sources a[href^="https://"]').length>=5,'scientific credit links');
+const initial=document.getElementById('surface-results').textContent;
+const control=document.getElementById('u');control.value='.76';control.dispatchEvent(new Event('input',{bubbles:true}));
+check(document.getElementById('surface-results').textContent!==initial,'parameter updates paired point');
+document.getElementById('camera').value='43';document.getElementById('camera').dispatchEvent(new Event('input',{bubbles:true}));
+check(document.querySelector('.math math'),'native mathematical notation');
+document.querySelector('[data-lab=save]').click();
+document.querySelector('[data-lab=compare]').click();
+check(!document.querySelector('.lab-comparison').hidden,'case comparison available');
+`,
+'surface-texture':`
+check(typeof SurfaceModels==='object','surface kernel loaded');
+check(document.querySelectorAll('.surface-views canvas').length===2,'paired surface views');
+check(document.querySelectorAll('.surface-results dd').length>=5,'live mathematical diagnostics');
+check(document.querySelectorAll('.sources a[href^="https://"]').length>=5,'scientific credit links');
+const initial=document.getElementById('surface-results').textContent;
+const control=document.getElementById('u');control.value='.76';control.dispatchEvent(new Event('input',{bubbles:true}));
+check(document.getElementById('surface-results').textContent!==initial,'parameter updates paired point');
+document.getElementById('camera').value='43';document.getElementById('camera').dispatchEvent(new Event('input',{bubbles:true}));
+check(document.querySelector('.math math'),'native mathematical notation');
+document.querySelector('[data-lab=save]').click();
+document.querySelector('[data-lab=compare]').click();
+check(!document.querySelector('.lab-comparison').hidden,'case comparison available');
+`,
+'cortical-flattening':`
+check(typeof SurfaceModels==='object','surface kernel loaded');
+check(document.querySelectorAll('.surface-views canvas').length===2,'paired surface views');
+check(document.querySelectorAll('.surface-results dd').length>=5,'live mathematical diagnostics');
+check(document.querySelectorAll('.sources a[href^="https://"]').length>=5,'scientific credit links');
+const initial=document.getElementById('surface-results').textContent;
+const control=document.getElementById('u');control.value='.76';control.dispatchEvent(new Event('input',{bubbles:true}));
+check(document.getElementById('surface-results').textContent!==initial,'parameter updates paired point');
+document.getElementById('camera').value='43';document.getElementById('camera').dispatchEvent(new Event('input',{bubbles:true}));
+check(document.querySelector('.math math'),'native mathematical notation');
+document.querySelector('[data-lab=save]').click();
+document.querySelector('[data-lab=compare]').click();
+check(!document.querySelector('.lab-comparison').hidden,'case comparison available');
+`,
+'gallery-reduced':'examples/index.html','learn-doc':'docs/explore.html','reproduction-doc':'docs/reproducibility.html','sources-doc':'docs/sources-and-scope.html','exercise-doc':'docs/exercises.html',notation:'docs/notation.html'};
+const notationCases=Object.keys(JSON.parse(fs.readFileSync(path.join(root,'web/landing/studies.json'),'utf8')));
 const tests={
+'reproduction-doc':`const dependencyTable=[...document.querySelectorAll('main table')].find(table=>table.textContent.includes(L('Direct local scripts','Scripts locales directos')));
+check(dependencyTable&&dependencyTable.querySelectorAll('tbody tr').length===18,'all eighteen source script inventories are readable');
+check(dependencyTable.textContent.includes('square-heat.js')&&dependencyTable.textContent.includes('plot-panel.js'),'recent shared scripts are documented');
+check(document.querySelectorAll('.repro-entry>a').length===3,'three reproduction tasks');
+check(document.querySelectorAll('.repro-asset').length===10,'figure commands include their generated paths');
+check(document.querySelectorAll('.command-block').length>15,'commands have copy controls');
+const commands=[...document.querySelectorAll('pre code')].map(code=>code.textContent).join(String.fromCharCode(10));
+for(const required of ['python -m venv .venv','python -m pip install -e .','python examples/reader_checks.py --exercise E6','5/5 numerical checkpoints passed.','--directory site','http://127.0.0.1:8000','git rev-parse HEAD','environment.txt'])check(commands.includes(required),'reproduction instructions include '+required);
+const block=document.querySelector('.command-block'),button=block.querySelector('button'),clipboard=navigator.clipboard;
+let copied='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{copied=value;}}});
+button.click();await new Promise(resolve=>setTimeout(resolve,0));
+check(copied===block.querySelector('code').textContent,'copy preserves exact command text');
+Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('blocked clipboard')}}});
+button.click();await new Promise(resolve=>setTimeout(resolve,0));
+check(window.getSelection().toString().trimEnd()===block.querySelector('code').textContent.trimEnd(),'blocked clipboard selects code for manual copying: '+JSON.stringify({selected:window.getSelection().toString(),source:block.querySelector('code').textContent}));
+Object.defineProperty(navigator,'clipboard',{configurable:true,value:clipboard});window.getSelection().removeAllRanges();button.blur();block.querySelector('.command-status').textContent='';
+if(innerWidth<650){check(getComputedStyle(dependencyTable.querySelector('tbody tr')).display==='block','mobile script inventory uses readable stacked entries');for(const row of dependencyTable.querySelectorAll('tbody tr'))check(row.getBoundingClientRect().right<=innerWidth,'inventory entry fits mobile width');}
+`,
+
+'learn-doc':`check(!document.querySelector('main pre,main code'),'exploration starts without installation commands');
+for(const slug of ['group-p','schwarz-christoffel-heat','peirce-atlas'])check(document.querySelector('main a[href="../examples/'+slug+'.html"]'),'browser route links to a working experiment '+slug);
+check(document.querySelector('main a[href="thesis-guide.html"]'),'original thesis route remains available');
+check(document.querySelector('main a[href="reproducibility.html"]'),'Python reproduction remains an explicit next step');
+check(document.querySelectorAll('.learn-path').length===3,'three question-based learning routes');
+for(const route of document.querySelectorAll('.learn-path')){
+ check(route.querySelector('img')?.naturalWidth>0,'schematic preview loads');
+ check(route.querySelectorAll('ol>li').length===3&&route.querySelector('.learn-check'),'route has practical steps and visible conclusion');
+ check(route.querySelector('a[href^="exercises.html#"]')&&route.querySelector('a[href^="exercise-solutions.html#"]'),'exercise and worked checkpoint are linked');
+}
+check(document.querySelector('main a[href="../examples/mobius-lab.html"]')&&document.querySelector('main a[href="../examples/riemann-torus.html"]'),'advanced questions connect Mobius and torus');
+check(document.querySelector('main').textContent.includes(L('reloading the page clears it','se borra al recargar la página')),'temporary A storage is explained');
+`,
+
 'mobius-lab':`
 const get=id=>document.getElementById(id);
 check(get('mapped').textContent.includes('0.392')&&get('mapped').textContent.includes('0.569'),'default reproduces Cayley');
@@ -40,7 +116,17 @@ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 check(document.querySelector('.lab-python code').textContent.includes('Mobius.from_three_points'),'actual Python API reproduction');
 `,
 
-'sensor-sensitivity':`const result=SensorSensitivity.study(1,.1,2,20,3,.25);check(result.rows.length===81,'81 sweep samples');check(Math.abs(result.C-1.2109151283)<1e-9,'reference capacitance');check(result.slope<0&&result.elasticity<0,'negative gap sensitivity');
+'sensor-sensitivity':`
+const sensitivityGrid=document.querySelector('.sensitivity-controls'),gridToggle=document.querySelector('.mobile-controls-toggle');
+if(innerWidth<=760)gridToggle.click();
+const fieldBoxes=[...sensitivityGrid.querySelectorAll('input')].map(input=>input.getBoundingClientRect()),columnCount=innerWidth<=760?2:3;
+check(fieldBoxes.length===6,'all six sensitivity inputs retained');
+for(let row=0;row<6;row+=columnCount){
+ for(let j=1;j<columnCount;j++)check(Math.abs(fieldBoxes[row+j].top-fieldBoxes[row].top)<1,'sensitivity inputs align within their row');
+ if(row)check(fieldBoxes[row].top>fieldBoxes[row-columnCount].bottom,'sensitivity fields form balanced rows');
+}
+if(innerWidth<=760)gridToggle.click();
+const result=SensorSensitivity.study(1,.1,2,20,3,.25);check(result.rows.length===81,'81 sweep samples');check(Math.abs(result.C-1.2109151283)<1e-9,'reference capacitance');check(result.slope<0&&result.elasticity<0,'negative gap sensitivity');
 const chart=document.getElementById('sweep'),gap=document.getElementById('gap');
 check(chart.getAttribute('role')==='slider'&&chart.tabIndex===0,'curve is keyboard accessible');
 for(const [key,expected] of [['End',2],['Home',.1],['ArrowRight',.12375]]){chart.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));check(Math.abs(Number(gap.value)-expected)<1e-10,'curve keyboard '+key);}
@@ -68,7 +154,17 @@ try {
 document.querySelector('[data-lab=reset]').click();`,
 'riemann-torus':`const D=RiemannTorusDemo,T=RiemannTorus,byId=id=>document.getElementById(id);const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));check(document.querySelectorAll('math').length>=3,'elliptic formulas rendered');let s=D.state();check(dist(s.result.sphere,s.paired.sphere)<1e-12,'paired torus points have one image');const before=s.result.sphere.slice(),lift=byId('lift').textContent;byId('period-real').click();byId('period-imag').click();s=D.state();check(s.periods[0]===1&&s.periods[1]===1&&lift!==byId('lift').textContent,'periods change representative');check(dist(before,s.result.sphere)<1e-14,'periods keep same image');for(const button of document.querySelectorAll('[data-branch]')){button.click();s=D.state();check(s.ramified,'half-period is ramified');check(dist(s.result.sphere,s.paired.sphere)<1e-12,'branch image agrees');check(button.getAttribute('aria-pressed')==='true','branch preset selected');}byId('reset').click();const cv=byId('chart'),r=cv.getBoundingClientRect(),capture=cv.setPointerCapture,{margin,size}=D.state().chart;cv.setPointerCapture=()=>{};cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+margin+size*.4,clientY:r.top+margin+size*.8,pointerId:42,button:0,bubbles:true}));cv.dispatchEvent(new PointerEvent('pointerup',{pointerId:42,bubbles:true}));cv.setPointerCapture=capture;s=D.state();check(Math.abs(s.p[0]-.4)<.002&&Math.abs(s.p[1]-.2)<.002,'drag selects complex coordinate');const mapped=s.result.sphere.slice();byId('camera').value=90;byId('camera').dispatchEvent(new Event('input'));check(dist(mapped,D.state().result.sphere)<1e-14,'camera does not change map');check(byId('status').textContent.includes(L('locally conformal','localmente conforme')),'status follows page language');byId('reset').click();`,
 
-'notation':`check(document.querySelectorAll('math').length>15,'rendered mathematics');check(document.querySelector('mfrac'),'native fractions');`,
+'notation':`check(document.querySelectorAll('math').length>40,'expanded native mathematics');check(document.querySelector('mfrac'),'native fractions');
+for(const slug of ${JSON.stringify(notationCases)})check(document.querySelector('main a[href="../examples/'+slug+'.html"]'),'notation connects every implemented example '+slug);
+for(let n=1;n<=10;n++)check(document.querySelector('main a[href^="exercises.html#e'+n+'-"]'),'notation connects exercise E'+n);
+const sourceTex=[...document.querySelectorAll('annotation')].map(node=>node.textContent);
+check(sourceTex.some(tex=>tex.includes('operatorname{sn}')&&tex.includes('2Kz')),'elliptic function notation retains reusable TeX');
+check(sourceTex.some(tex=>tex.includes('10^{-4}g')),'sensitivity difference step retains its actual model convention');
+check(document.querySelectorAll('main .math-inline math').length>120,'prose and glossary use mathematical typesetting');
+for(const name of ['arcsin','arccos','arctan'])check([...document.querySelectorAll('math mo, math mi')].some(node=>node.textContent===name),'inverse trigonometric operator '+name);
+const angleFormula=[...document.querySelectorAll('math')].find(node=>node.querySelector('annotation')?.textContent.includes('atan2'));
+check(angleFormula&&[...angleFormula.querySelectorAll('mi[mathvariant="normal"]')].map(node=>node.textContent).join('').includes('atan'),'atan2 function letters stay upright');
+`,
 'schwarz-christoffel-square':`check(Math.hypot(...squareMap([0,1]))<1e-12,'SC center');check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');document.querySelector('[data-prevertex="inf"]').click();check(byId('point').textContent==='∞','infinite prevertex');byId('electrostatics').click();check(!byId('field-legend').hidden&&!byId('voltage-readout').hidden,'field view explains legend and voltage');check(Math.abs(Number.parseFloat(byId('voltage').textContent)-1)<1e-12,'top corner potential');byId('geometry').click();byId('reset').click();`,
 'square-map':`check(document.querySelector('math'),'square formula');check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');byId('origin').click();check(byId('scale').textContent==='0.000','critical point scale');check(byId('angles').textContent==='40° → 80°','outgoing opening doubles');byId('reset').click();check(byId('angles').textContent==='40° → 40°','ordinary opening preserved');const c=image.getContext('2d'),fill=c.fillText;let labels=[];c.fillText=function(t,...args){labels.push(t);return fill.call(this,t,...args);};render();c.fillText=fill;check(labels.includes('θ′')&&labels.includes('P′'),'image angle and point labels');const cv=source,r=cv.getBoundingClientRect(),capture=cv.setPointerCapture;cv.setPointerCapture=()=>{};cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:42,isPrimary:true,button:0,bubbles:true}));cv.setPointerCapture=capture;check(Number(real.value)===0&&Number(imag.value)===0,'source pointer moves P');byId('reset').click();`,
 'disk-to-halfplane':`check(document.querySelector('mfrac'),'Cayley fraction');check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');byId('pole').click();check(byId('mapped').textContent==='∞','pole displayed as infinity');radius.value=1;angle.value=90;render();check(byId('location').textContent.includes(L('real axis','eje real')),'boundary maps to real axis');check(Math.abs(cayley(1,90)[0]-1)<1e-12,'i maps to 1');byId('reset').click();const cv=disk,r=cv.getBoundingClientRect(),capture=cv.setPointerCapture;cv.setPointerCapture=()=>{};cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:42,isPrimary:true,button:0,bubbles:true}));cv.setPointerCapture=capture;check(Number(radius.value)===0&&Math.abs(cayley(0,0)[1]-1)<1e-12,'disk pointer selects center mapping to i');byId('reset').click();`,
@@ -77,7 +173,46 @@ document.querySelector('[data-lab=reset]').click();`,
 'coplanar-waveguide':`check(document.querySelectorAll('math').length>=3,'elliptic model formulas');check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');byId('design').click();check(Math.abs(Number.parseFloat(byId('impedance').textContent)-50)<.01,'50 ohm design');const values=[widthInput.value,gapInput.value,permittivityInput.value];widthInput.value=0;render();check(byId('impedance').textContent==='—'&&byId('status').textContent.length>0,'invalid geometry explained');[widthInput.value,gapInput.value,permittivityInput.value]=values;render();byId('show-field').checked=false;byId('show-field').dispatchEvent(new Event('change'));byId('show-field').checked=true;byId('show-field').dispatchEvent(new Event('change'));`,
 'coplanar-sensor':`check(document.querySelector('mfrac'),'sensor formula');check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');const values=controls.map(i=>i.value),base=Number.parseFloat(byId('total').textContent);byId('permittivity').value=Number(values[3])*2;render();check(Math.abs(Number.parseFloat(byId('total').textContent)-2*base)<.005,'uniform dielectric capacitance scales linearly');byId('width').value=0;render();check(byId('total').textContent==='—'&&byId('status').textContent.length>0,'invalid sensor geometry explained');controls.forEach((input,i)=>input.value=values[i]);render();check(Number.parseFloat(byId('double-gap').textContent)<Number.parseFloat(byId('total').textContent),'double gap lowers capacitance');`,
 'lunar-thesis-interactive':`document.querySelector('[data-map="log"]').click();check(document.querySelector('[data-formula-map="log"]').hidden===false,'log formula follows selection');document.querySelector('[data-map="cube"]').click();check(document.querySelector('[data-formula-map="log"]').hidden,'old formula hidden');check(document.querySelector('.example-guide ol').children.length===3,'three practical reading steps');check(document.querySelector('.example-route'),'model and reproduction route');for(const input of document.querySelectorAll('input[type="range"]'))check(input.closest('label').querySelector('.control-live'),'visible slider value');const selected=slider.value;for(const b of maps){b.click();check(slider.value===selected,'map change preserves contour sample');}const c=image.getContext('2d'),fill=c.fillText;let labels=[];c.fillText=function(t,...args){labels.push(t);return fill.call(this,t,...args);};render();c.fillText=fill;check(labels.includes('P′'),'lunar transformed selection labeled');document.querySelector('[data-map="square"]').click();const chosen=data.markers[1],r=source.getBoundingClientRect(),q=sourceView.project(sourceView.boundary[chosen]);source.dispatchEvent(new MouseEvent('click',{clientX:r.left+q[0],clientY:r.top+q[1],bubbles:true}));check(Number(slider.value)===chosen,'lunar click selects reference vertex');marks[0].click();`,
-'gallery':`check(!document.querySelector('.gallery-intro .preview-motion'),'effects control outside the introduction');check(document.querySelector('.preview-toolbar .preview-motion'),'effects control next to previews');check(document.querySelector('.preview-motion').getAttribute('aria-describedby')==='preview-effects-help','effect explanation associated with control');check(document.querySelector('footer .project-credit').textContent.includes('Cesar A. Vega Penagos'),'project author explicit');check(!document.querySelector('footer').textContent.includes('Olivero'),'thesis coauthor not presented as project author');check(!document.querySelector('.purpose-audience'),'routes open to the general public');check(document.querySelectorAll('.purpose-card').length===4,'four purpose routes');check(document.querySelectorAll('.purpose-card[href]').length===4,'purpose routes link to tasks');check(document.querySelectorAll('.discovery-card').length===15,'fifteen individual cases');check(document.querySelectorAll('.discovery-card svg').length===15,'visual preview for every case');check(document.querySelectorAll('.discovery-card h3').length===15,'a question for every case');const pause=document.querySelector('.preview-motion');pause.click();check(document.body.classList.contains('gallery-paused'),'preview effects paused');pause.click();check(document.querySelector('.site-header a[href="../index.html"]'),'gallery home');check(document.querySelector('a[href="../docs/reproducibility.html"]'),'reproduction route');
+'gallery-reduced':`check(document.querySelectorAll('.discovery-card svg').length===18,'reduced-motion previews retain all figures');check(!document.querySelector('.preview-motion'),'no pause button');const box=document.querySelector('.card-preview');box.scrollIntoView({block:'center'});const frame=box.dataset.frame;await new Promise(resolve=>setTimeout(resolve,150));check(box.dataset.frame===frame&&document.body.classList.contains('gallery-paused'),'reduced motion keeps a still preview');`,
+'gallery':`
+check(!document.querySelector('.preview-motion,.preview-toolbar'),'automatic miniature previews without a pause button');
+check(document.querySelector('footer .project-credit').textContent.includes('Cesar A. Vega Penagos'),'project author explicit');
+check(!document.querySelector('footer').textContent.includes('Olivero'),'thesis coauthor not presented as project author');
+check(!document.querySelector('.purpose-card'),'duplicated landing-purpose blocks removed');
+check(document.querySelector('.gallery-learning a[href="../docs/explore.html"]'),'guided learning remains available');
+check(document.querySelectorAll('.discovery-card').length===18,'eighteen individual cases');
+check(document.querySelectorAll('.discovery-card svg').length===18,'model preview for every case');
+check(document.querySelectorAll('.figure-preview svg').length===5,'five dedicated companion thumbnails');
+check(document.querySelectorAll('.discovery-card h3').length===18,'a question for every case');
+if(innerWidth>1000){check(getComputedStyle(document.querySelector('.discovery-grid')).gridTemplateColumns.split(' ').length===3,'compact three-column gallery');for(const card of document.querySelectorAll('.discovery-card'))check(card.getBoundingClientRect().width<450&&card.getBoundingClientRect().height<430,'compact card dimensions');}
+const first=document.querySelector('.card-preview');first.scrollIntoView({block:'center'});await new Promise(resolve=>setTimeout(resolve,80));const before=Number(first.dataset.frame);await new Promise(resolve=>setTimeout(resolve,120));check(Number(first.dataset.frame)>before,'visible previews animate without hover');
+const square=GalleryPreviews.sample('square-map',2);check(Math.hypot(square.q[0]-(square.p[0]**2-square.p[1]**2),square.q[1]-2*square.p[0]*square.p[1])<1e-12,'quadratic preview uses the mapped point');
+const heat=GalleryPreviews.sample('schwarz-christoffel-heat',2);check(Math.abs(heat.temperature-(60+40*heat.q[0]*heat.q[1]))<1e-12,'thermal preview follows the same scalar value');
+const torus=GalleryPreviews.sample('riemann-torus',2);check(Math.hypot(...torus.q.map((v,i)=>v-torus.paired[i]))<1e-12,'paired torus points have one image');
+const small=GalleryPreviews.sample('sensor-sensitivity',0),large=GalleryPreviews.sample('sensor-sensitivity',3);check(large.gap>small.gap&&large.study.C<small.study.C,'sensitivity preview follows the sensor model');
+check(GalleryPreviews.scene('coplanar-sensor',0).nodes.length!==GalleryPreviews.scene('sensor-sensitivity',0).nodes.length,'sensor and sensitivity previews are distinct');
+const cpwScene=GalleryPreviews.scene('coplanar-waveguide',0).nodes,slopeScene=GalleryPreviews.scene('sensor-sensitivity',0).nodes;
+check(cpwScene.some(node=>node.tag==='path'&&node.attrs['stroke-dasharray']==='3 4'&&node.attrs.d.includes('L')),'50 ohm reference line is drawn');
+check(slopeScene.some(node=>node.tag==='path'&&node.attrs['stroke-dasharray']==='5 4'&&node.attrs.d.includes('L')),'local slope tangent is drawn');
+for(const slug of ['coplanar-waveguide','coplanar-sensor','sensor-sensitivity']){
+ const nodes=GalleryPreviews.scene(slug,0,document.documentElement.lang).nodes;
+ check(nodes.filter(node=>node.tag==='path'&&node.attrs.stroke==='#c4cbb7').length>=5,'response chart has a reference grid '+slug);
+ check(nodes.some(node=>node.tag==='text'&&node.text==='0.8'),'numeric gap ticks are visible '+slug);
+ if(slug!=='sensor-sensitivity')check(nodes.filter(node=>node.tag==='path'&&node.attrs.stroke==='#377e6d'&&node.attrs.d.includes('L')).length>=3,'cross-section shows computed electric field directions '+slug);
+}
+check(GalleryPreviews.scene('sensor-sensitivity',0,'es').nodes.some(node=>node.tag==='text'&&node.text==='Tangente local'),'slope legend is localized');
+
+const lang=document.documentElement.lang;
+for(const slug of ['coplanar-waveguide','coplanar-sensor','peirce-atlas','lunar-thesis-interactive','riemann-torus']){
+ const texts=GalleryPreviews.scene(slug,0,lang).nodes.filter(node=>node.tag==='text').map(node=>node.text).join(' ');
+ check(texts.length>30,'preview has explanatory context '+slug);
+ if(lang==='es')check(!/Ground|Signal|Lunar coordinates|Three anchors|Sphere/.test(texts),'preview labels follow Spanish');
+}
+const lunar=GalleryPreviews.sample('peirce-atlas',2),mapped=PeirceMap.project(lunar.lon,lunar.lat);
+check(Math.hypot(mapped[0]-lunar.q[0],mapped[1]-lunar.q[1])<1e-13,'lunar previews preserve geographic correspondence');
+
+check(document.querySelector('.site-header a[href="../index.html"]'),'gallery home');
+check(document.querySelector('a[href="../docs/reproducibility.html"]'),'reproduction route');
 const query=document.getElementById('experiment-query'),topic=document.getElementById('experiment-topic'),clear=document.getElementById('gallery-clear');
 const visible=()=>[...document.querySelectorAll('.discovery-card')].filter(c=>!c.hidden);
 check(query&&topic&&!document.getElementById('gallery-search').hidden,'local search available');
@@ -94,9 +229,22 @@ const languageLink=document.querySelector('.language-picker a[lang="en"]');
 check(new URL(languageLink.href).searchParams.get('topic')==='maps','language selector retains topic');
 query.value='<img src=x>';query.dispatchEvent(new Event('input',{bubbles:true}));
 check(!document.querySelector('img[src="x"]')&&visible().length===0,'search query stays inert text');
-clear.click();check(visible().length===15&&!new URL(location.href).searchParams.has('topic'),'show all resets filters');
+clear.click();check(visible().length===18&&!new URL(location.href).searchParams.has('topic'),'show all resets filters');
 `,
-'sources-doc':`check(document.querySelector('a[href="https://doi.org/10.18273/revint.v34n1-2016002"]'),'mentor reference');check(document.querySelector('.table-scroll'),'scope comparison');`,
+'sources-doc':`
+check(document.querySelector('a[href="https://doi.org/10.18273/revint.v34n1-2016002"]'),'Peirce antecedent');
+check(document.querySelector('.scope-table tbody').rows.length===8,'all eight model families covered');
+check(document.querySelectorAll('.source-group').length===6,'references grouped by scientific subject');
+check(document.querySelectorAll('main math').length>=4,'mathematical claims use native notation');
+for(const suffix of ['10.1145/3132705','10.1016/j.neuroimage.2008.10.045','10.1049/el:19840120'])check(document.querySelector('a[href="https://doi.org/'+suffix+'"]'),'source-specific credit '+suffix);
+check(document.querySelector('a[href="home-preview-models.html"]'),'detailed derivation available');
+check(document.querySelector('nav.sources-shortcuts a[href="#what-the-demonstrations-support"]'),'task shortcut');
+if(innerWidth<800){
+ check(getComputedStyle(document.querySelector('.scope-table tbody tr')).display==='block','scope rows become readable mobile cards');
+ check(document.documentElement.scrollWidth<=innerWidth,'no horizontal document overflow');
+ check(document.querySelector('.scope-cell-label').getBoundingClientRect().height>0,'mobile cards retain column meanings');
+}
+`,
 'landing':`
 
 check(document.querySelector('[data-scene=maps]').getAttribute('aria-pressed')==='true','lunar map is the first preview');
@@ -410,9 +558,9 @@ function call(method,params={}){return new Promise((resolve,reject)=>{const n=++
 await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
 await call('Page.addScriptToEvaluateOnNewDocument',{source:"window.__policyEvents=[];addEventListener('securitypolicyviolation',e=>window.__policyEvents.push(e.violatedDirective));"});
 for(const language of ['es','en'])for(const name of (process.env.SITE_LANGUAGE_NAV_ONLY?[]:Object.keys(tests).filter(name=>!process.env.SITE_BROWSER_CASES||process.env.SITE_BROWSER_CASES.split(',').includes(name))))for(const width of [1440,430]){
-await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:name==='landing-reduced'?'reduce':'no-preference'}]});errors=[];remote=[];await call('Emulation.setDeviceMetricsOverride',{width,height:1100,deviceScaleFactor:1,mobile:false});await call('Page.navigate',{url:new URL((language==='es'?'es/':'')+(routeMap[name]||'examples/'+name+'.html')+'?lang='+language,base).href});
+await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:['landing-reduced','gallery-reduced'].includes(name)?'reduce':'no-preference'}]});errors=[];remote=[];await call('Emulation.setDeviceMetricsOverride',{width,height:1100,deviceScaleFactor:1,mobile:false});await call('Page.navigate',{url:new URL((language==='es'?'es/':'')+(routeMap[name]||'examples/'+name+'.html')+'?lang='+language,base).href});
 let ready=false;for(let i=0;i<100;i++){const r=await call('Runtime.evaluate',{expression:"document.readyState==='complete' && [...document.images].filter(i=>i.loading!=='lazy').every(i=>i.complete&&i.naturalWidth>0)",returnByValue:true});if(r.result.value){ready=true;break;}await sleep(100);}if(!ready)throw Error(name+' did not load');await sleep(100);
-const expression=`(async()=>{const L=(en,es)=>document.documentElement.lang==='es'?es:en;const check=(b,m)=>{if(!b)throw Error(m)};try{${tests[name]}check(document.querySelector('.language-picker a:first-child').lang==='en','English first');const picker=document.querySelector('.language-picker').getBoundingClientRect(),heading=document.querySelector('h1').getBoundingClientRect();check(picker.bottom<=heading.top+1,'language selector above the page title');check(picker.right>innerWidth*.7,'language selector aligned to the right');if(document.body.classList.contains('page-example')){check(document.querySelector('.case-purpose strong'),'concrete purpose for this case');check(!document.querySelector('.case-audience'),'case introduction open to the general public');check(document.querySelector('.case-kicker'),'highlighted introduction retained');
+const expression=`(async()=>{const L=(en,es)=>document.documentElement.lang==='es'?es:en;const check=(b,m)=>{if(!b)throw Error(m)};try{${tests[name]}check(document.body.classList.contains('page-example')||[...document.querySelectorAll('header nav a')].some(a=>new URL(a.href).pathname.endsWith('/docs/explore.html')),'Learn opens the browser-first route');check(document.querySelector('.language-picker a:first-child').lang==='en','English first');const picker=document.querySelector('.language-picker').getBoundingClientRect(),heading=document.querySelector('h1').getBoundingClientRect();check(picker.bottom<=heading.top+1,'language selector above the page title');check(picker.right>innerWidth*.7,'language selector aligned to the right');if(document.body.classList.contains('page-example')){check(document.querySelector('.case-purpose strong'),'concrete purpose for this case');check(!document.querySelector('.case-audience'),'case introduction open to the general public');check(document.querySelector('.case-kicker'),'highlighted introduction retained');
 const workspace=document.querySelector('.interactive-workspace'),parameters=workspace.querySelector('.parameter-controls'),visual=workspace.querySelector('.visual-stage');
 check(workspace&&parameters&&visual,'controls beside their visual result');
 check(window.PyConformalLab,'portable case tools initialized');
@@ -420,6 +568,11 @@ check(document.querySelectorAll('.related-experiments .related-grid a').length==
 for(const [w,h] of [[1,1],[3,2],[2,3],[1,20]]){const size=PyConformalLab.figureLayout(w,h);check(Math.abs(size.width/size.height-w/h)<1e-12&&size.width<=1028+1e-9&&size.height<=680+1e-9,'export preserves plot proportions');}
 
 const lab=PyConformalLab,record=lab.capture();lab.validate(record);
+const breadcrumb=document.querySelector('.example-breadcrumb');
+check(breadcrumb&&breadcrumb.querySelector('a[href="../index.html"]')&&breadcrumb.querySelector('a[href="index.html"]'),'consistent Home and Gallery routes in every example');
+check(breadcrumb.querySelector('[aria-current=page]')&&document.querySelector('.case-purpose'),'current case and purpose stay explicit');
+check(document.querySelector('.study-question p').textContent.length<150,'first question stays concise');
+
 const axesByCase={
  'group-p':{source:['x','y'],'rotation-view':['u','v'],'reflection-view':['u','v'],'dilation-view':['u','v']},
  'conformal-angle':{source:['x','y'],image:['u','v']},'square-map':{source:['x','y'],image:['u','v']},
@@ -631,14 +784,14 @@ await call('Runtime.evaluate',{expression:"document.querySelector('.language-pic
 for(let i=0;i<100;i++){const r=await call('Runtime.evaluate',{expression:"document.readyState==='complete'&&document.documentElement.lang==='es'&&location.pathname.endsWith('/es/index.html')",returnByValue:true});if(r.result.value)break;await sleep(80);}
 await assertLanguage("document.documentElement.lang==='es' && localStorage.getItem('pyconformal-language')==='es' && location.hash==='#cite'",'native switch to Spanish stores preference and fragment');
 await navigateLanguage('es/examples/index.html','es','/es/examples/index.html');
-await assertLanguage("document.querySelectorAll('.discovery-card').length===15",'preference survives navigating to another page');
+await assertLanguage("document.querySelectorAll('.discovery-card').length===18",'preference survives navigating to another page');
 await navigateLanguage('examples/index.html?lang=en','en','/examples/index.html');
 await assertLanguage("localStorage.getItem('pyconformal-language')==='en'",'explicit English choice overrides saved Spanish');
 await call('Emulation.setScriptExecutionDisabled',{value:true});
 await navigateLanguage('es/docs/notation.html','es','/es/docs/notation.html');
 await assertLanguage("document.querySelector('math') && document.querySelector('.language-picker a[lang=en]').getAttribute('href').includes('docs/notation.html')",'Spanish content, mathematics and native selector work without JavaScript');
 await navigateLanguage('examples/index.html','en','/examples/index.html');
-await assertLanguage("document.querySelectorAll('.discovery-card svg').length===15 && document.querySelector('h1').textContent.includes('discover')",'English gallery and previews work without JavaScript');
+await assertLanguage("document.querySelectorAll('.discovery-card svg').length===18 && document.querySelector('h1').textContent.includes('discover')",'English gallery and previews work without JavaScript');
 await assertLanguage("document.getElementById('gallery-search').hidden && [...document.querySelectorAll('.discovery-card')].every(c=>!c.hidden)",'all cases remain available without JavaScript');
 await call('Emulation.setScriptExecutionDisabled',{value:false});
 const storageBlock=await call('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(window,'localStorage',{get(){throw Error('storage blocked for test')}});"});

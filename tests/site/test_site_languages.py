@@ -70,6 +70,15 @@ def test_english_is_static_default_and_spanish_has_native_link(tmp_path: Path) -
     assert english.index('lang="en" hreflang="en"') < english.index('lang="es" hreflang="es"')
     assert 'href="es/index.html?lang=es"' in english
     assert 'href="../index.html?lang=en"' in spanish
+    assert ">EN</a>" in english
+    assert ">ES</a>" in spanish
+    assert 'aria-label="English" title="English"' in english
+    assert 'aria-label="Español" title="Español"' in spanish
     assert not (output / "en").exists()
     assert english.count('class="project-credit"') == 1
     assert "Ideado y desarrollado por Cesar A. Vega Penagos" in spanish
+    assert english.count('class="site-version"') == 1
+    assert spanish.count('class="site-version"') == 1
+    assert "Web version 0.2.0-preview" in english
+    assert "Versión web 0.2.0-preview" in spanish
+    assert '<time datetime="2026-12-06">2026-12-06</time>' in english

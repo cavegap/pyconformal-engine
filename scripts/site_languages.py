@@ -10,6 +10,9 @@ import shutil
 from html.parser import HTMLParser
 from pathlib import Path
 
+WEB_VERSION = "0.2.0-preview"
+WEB_UPDATED = "2026-12-06"
+
 
 class LanguagePage(HTMLParser):
     """Translate prose, never mathematics, listings, identifiers or URLs."""
@@ -96,6 +99,7 @@ def editions(output: Path, root: Path) -> None:
     """Add two real HTML editions, with shared assets and native language links."""
     catalog = json.loads((root / "web/landing/es.json").read_text(encoding="utf-8"))
     replacements = json.loads((root / "web/landing/messages-es.json").read_text(encoding="utf-8"))
+    catalog[f"Web version {WEB_VERSION} ·"] = f"Versión web {WEB_VERSION} ·"
     # Retain portable relative URLs, including image paths created by numerical demos.
     shutil.copytree(output, output / "es", ignore=shutil.ignore_patterns("es"))
     for page in list(output.rglob("*.html")):
@@ -135,6 +139,12 @@ def editions(output: Path, root: Path) -> None:
                     "</main>", '</main><footer class="site-footer">' + credit + "</footer>", 1
                 )
 
+        version = (
+            f'<p class="site-version">Web version {WEB_VERSION} · '
+            f'<time datetime="{WEB_UPDATED}">{WEB_UPDATED}</time></p>'
+        )
+        original = original.replace("</footer>", version + "</footer>", 1)
+
         for language in ("en", "es"):
             destination = output / "es" / relative if language == "es" else page
             parser = LanguagePage(catalog, relative, language)
@@ -162,12 +172,12 @@ def editions(output: Path, root: Path) -> None:
             english = posixpath.relpath(page.as_posix(), destination.parent.as_posix())
             selector = (
                 '<nav class="language-picker" aria-label="Language / Idioma">'
-                f'<a lang="en" hreflang="en" href="{english}?lang=en"'
+                f'<a lang="en" hreflang="en" aria-label="English" title="English" href="{english}?lang=en"'
                 + (' aria-current="true"' if language == "en" else "")
-                + ">English</a>"
-                f'<a lang="es" hreflang="es" href="{spanish}?lang=es"'
+                + ">EN</a>"
+                f'<a lang="es" hreflang="es" aria-label="Español" title="Español" href="{spanish}?lang=es"'
                 + (' aria-current="true"' if language == "es" else "")
-                + ">Español</a></nav>"
+                + ">ES</a></nav>"
             )
             kind = (
                 "landing"

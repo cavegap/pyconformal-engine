@@ -135,3 +135,21 @@
 .hero-point-key span:before{width:11px;height:11px;background:#26e6ff;border:2px solid #102e25;outline:1px solid #fff;border-radius:1px;transform:rotate(45deg)}
 .hero-point-key .hero-b-key:before{background:#ff55c3;transform:none;border-radius:1px}.hero-point-key .hero-p-key:before{background:#ffe14a;transform:none;border-radius:50%}
 .hero-point-details>div{border-left-color:#26e6ff}.hero-point-details>div:nth-child(2){border-left-color:#ff55c3}.hero-point-details>div:nth-child(3){border-left-color:#ffe14a}
+
+/* A consistent way in, then the first experiment before the long explanation. */
+.example-breadcrumb{margin:14px 0 18px;font:500 .875rem/1.6 system-ui;color:#496354}
+.example-breadcrumb ol{list-style:none;display:flex;gap:5px 10px;flex-wrap:wrap;padding:0;margin:0}
+.example-breadcrumb li{display:flex;align-items:baseline;gap:10px;min-width:0}
+.example-breadcrumb li+li:before{content:"/";color:#7b8a77}
+.example-breadcrumb [aria-current]{color:#254a38;font-weight:600}
+.page-example .study-question{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 16px;padding:8px 0 8px 14px;margin:15px 0 12px}
+.page-example .study-question h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.page-example .study-question p{flex:1 1 260px;margin:0;line-height:1.5}
+.page-example .study-question a{white-space:nowrap;margin:0}
+@media(max-width:760px){.example-breadcrumb{font-size:.8rem;margin:8px 0 12px}.page-example .case-purpose{margin:12px 0}.page-example .study-question{margin:12px 0 10px}.page-example .interactive-workspace{margin-top:10px}}
+
+/* Six related inputs: two rows on desktop, three rows when space is narrow. */
+.page-example .interactive-workspace .parameter-controls>.sensitivity-controls{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;flex-basis:100%}
+.page-example .sensitivity-controls>label{display:flex;flex-direction:column;gap:6px;align-self:stretch;min-width:0}
+.page-example .sensitivity-controls>label>span{display:flex;align-items:flex-end;min-height:3em;line-height:1.5}.page-example .sensitivity-controls>label>input{margin-top:auto;min-height:42px;flex:none}
+@media(max-width:760px){.page-example .interactive-workspace .parameter-controls>.sensitivity-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -17,21 +17,45 @@ Three views of the mathematics you can explore: the square map, an ideal steady-
 | Ideal fields and electronics | [Steady heat](https://cavegap.github.io/pyconformal-engine/examples/schwarz-christoffel-heat.html) · [Sensor sensitivity](https://cavegap.github.io/pyconformal-engine/examples/sensor-sensitivity.html) |
 | Lunar maps and distortion | [Peirce atlas](https://cavegap.github.io/pyconformal-engine/examples/peirce-atlas.html) |
 | Periods and paired points | [Square, torus and Riemann sphere](https://cavegap.github.io/pyconformal-engine/examples/riemann-torus.html) |
+| Soap films, texture charts and folded surfaces | [Surface laboratory and scientific credits](docs/surface-laboratory.md) |
 
-The fifteen interactive cases support case links, A/B comparison and figure, CSV and study-report exports. Technical notes state conventions, model limits and reference checks.
+The eighteen interactive cases support case links, A/B comparison and figure, CSV and study-report exports. Technical notes state conventions, model limits and reference checks.
 
 ## Web laboratory and Python library
 
 PyConformal is the interactive website. PyConformal Engine is the Python library in this repository. Explore a question in the browser, then use the implemented Python APIs, figure generators and reference checks to reproduce or extend its calculations.
 
-## Run the Python code
+## Run your first Python calculation
 
-Use Python 3.10 or later. From the repository root:
+Use Python 3.10 or later. Clone the repository and enter its root, or download and extract its ZIP before opening a terminal there.
 
 ```bash
+git clone https://github.com/cavegap/pyconformal-engine.git
+cd pyconformal-engine
 python -m venv .venv
-# PowerShell: .\.venv\Scripts\Activate.ps1
-# Bash/zsh: source .venv/bin/activate
+```
+
+Activate the environment with the command for your shell.
+
+```powershell
+# PowerShell
+.\.venv\Scripts\Activate.ps1
+```
+
+```bash
+# Bash / zsh
+source .venv/bin/activate
+```
+
+If PowerShell blocks activation, invoke the environment interpreter directly; changing the execution policy is not required.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e .
+```
+
+With the environment active, install the library and run this calculation in Python.
+
+```bash
 python -m pip install -e .
 ```
 
@@ -44,6 +68,8 @@ z = 0.2 + 0.3j
 print(f(z))
 print(chordal_distance(f.inverse()(f(z)), z))
 ```
+
+The mapped point is approximately 0.39215686 + 0.56862745i. The inverse round-trip chordal residual should be below 1e-12; its final floating-point digits may vary.
 
 [Reproduction commands and reference data](docs/reproducibility.md)
 
@@ -78,7 +104,9 @@ Open http://127.0.0.1:8000. Edit source files, then rebuild; site/ is generated 
 
 ## Status and limits
 
-Research preview, version 0.1.0a1. Implemented calculations include linear transformations, Möbius maps, the exponential map, a fixed Schwarz–Christoffel square and ideal coplanar electronics. The browser also explores a square torus and lunar projections. General polygon solving, spatial dielectric sensing and physical-device calibration remain future work.
+The Python package is a research preview, version 0.1.0a1. The web laboratory has its own version, 0.2.0-preview. These identify different components; a web update does not imply a new Python package release.
+
+Browser-only experiments include analytic surface charts and an educational LSCM fit on a synthetic folded patch. Their numerical kernels are JavaScript; they are not all exposed as Python APIs. General polygon solving, spatial dielectric sensing and physical-device calibration remain future work.
 
 ## Contribute
 

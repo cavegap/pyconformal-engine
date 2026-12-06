@@ -61,6 +61,7 @@ def test_allowlisted_build_excludes_secrets_and_rebuilds(tmp_path: Path) -> None
     for relative in (
         "examples/index.html",
         "docs/thesis-guide.md",
+        "docs/explore.md",
         "docs/exercises.md",
         "docs/reproducibility.md",
         "docs/sources-and-scope.md",
@@ -74,6 +75,7 @@ def test_allowlisted_build_excludes_secrets_and_rebuilds(tmp_path: Path) -> None
         "examples/index.html",
         "docs/guide.md",
         "docs/thesis-guide.md",
+        "docs/explore.md",
         "docs/exercises.md",
         "docs/reproducibility.md",
         "docs/sources-and-scope.md",
@@ -130,3 +132,30 @@ def test_asset_version_follows_content_and_preserves_navigation(tmp_path: Path) 
     assert "?v=" in version_assets('<script src="run.js"></script>', page, tmp_path)
     external = '<script src="https://example.org/run.js"></script>'
     assert version_assets(external, page, tmp_path) == external
+
+
+def test_document_wraps_tables_with_attributes(tmp_path: Path) -> None:
+    from scripts.build_pages import document
+
+    rendered = document(
+        '# Scope\n\n<table class="scope-table"><tbody><tr><td>Model</td></tr></tbody></table>',
+        tmp_path / "scope.md",
+        tmp_path,
+    )
+    assert '<div class="table-scroll"><table class="scope-table">' in rendered
+    assert "</tbody></table></div>" in rendered
+    assert rendered.count('class="table-scroll"') == 1
+
+
+def test_github_math_in_layout_container_remains_native_mathml(tmp_path: Path) -> None:
+    from scripts.build_pages import document
+
+    source = (
+        '# Mathematics\n\n<div class="sources-thermal" markdown="1">\n\n'
+        "The map is $w=f(z)$.\n\n$$\nf(z)=z^2\n$$\n\n</div>\n"
+    )
+    rendered = document(source, tmp_path / "math.md", tmp_path)
+    assert rendered.count("<math ") == 2
+    assert 'class="sources-thermal"' in rendered
+    assert "data-tex=" not in source
+    assert "$w=f(z)$" not in rendered

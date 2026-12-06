@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Explore the interactive laboratory
+    url: https://cavegap.github.io/pyconformal-engine/
+    about: Open experiments and use a case link when reporting a result.
+  - name: Read the contribution guide
+    url: https://github.com/cavegap/pyconformal-engine/blob/main/CONTRIBUTING.md
+    about: Check source layout, mathematical evidence and validation commands.

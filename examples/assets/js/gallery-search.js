@@ -23,6 +23,9 @@
       'sensor-sensitivity':'sensor sensitivity sensibilidad capacitancia capacitance barrido sweep dielectric dielectrico',
       'peirce-atlas':'peirce luna moon projection proyeccion mapa map distortion distorsion escala scale',
       'lunar-thesis-interactive':'luna moon mercator tesis thesis contorno outline mapa map',
+      'catenoid':'soap jabon aros rings pelicula film minimal minima estabilidad stability',
+      'surface-texture':'texture textura uv esfera sphere cilindro cylinder seam costura',
+      'cortical-flattening':'brain cerebro cortical pliegues folds lscm flatten desplegar sintetico synthetic',
       'riemann-torus':'riemann toro torus elliptic eliptica superficie surface ramificacion branch'
     };
     const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();

@@ -88,3 +88,6 @@ body.page-gallery,body.page-example,body.page-document{background:radial-gradien
 .purpose-copy h3{font-size:clamp(22px,7cqw,26px);line-height:1.25}
 .card-copy h3{font-size:clamp(22px,7.5cqw,28px);line-height:1.25}
 @media(max-width:600px){.case-purpose p:last-child{font-size:14px}.case-purpose p>strong{font-size:17px}}
+
+/* The web revision is independent of the Python package release. */
+.site-version{font:12px/1.6 system-ui;margin:10px 0 0;max-width:100%;overflow-wrap:anywhere}.page-landing footer{flex-wrap:wrap}.page-landing footer .site-version{flex-basis:100%;color:#b9cbbd;margin:0}

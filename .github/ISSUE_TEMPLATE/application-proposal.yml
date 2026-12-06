@@ -1,0 +1,32 @@
+name: Application proposal
+description: Propose a real use case, benchmark or surface-mapping experiment.
+title: "[Application] "
+body:
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What question would this application answer?
+      description: Explain the intended use and what a visitor could investigate.
+    validations:
+      required: true
+  - type: textarea
+    id: model
+    attributes:
+      label: Geometry, model and assumptions
+      description: Describe the map, boundary conditions, parameters and material assumptions where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Scientific sources and data provenance
+      description: Link prior work and state the origin and reuse conditions of any mesh, image or dataset.
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: How would the result be checked?
+      description: Propose a reference case, independent solver, distortion measure or experiment. Do not present an exploration question as a new open problem without evidence.
+    validations:
+      required: true

@@ -1,34 +1,35 @@
-name: Classroom or reader feedback
+name: Reader feedback
 description: Report an unclear explanation, exercise or interactive figure.
 title: "[Reader feedback] "
 body:
   - type: dropdown
     id: route
     attributes:
-      label: Reading route
+      label: Topic
       options:
-        - Learning conformality
-        - Boundary problems and electronics
+        - Shapes and angles
+        - Fields and electronics
         - Lunar cartography
+        - Surfaces and charts
         - Installation or reproduction
+        - Sources and mathematical notation
     validations:
       required: true
   - type: input
     id: example
     attributes:
       label: Example, exercise or page
-      placeholder: "For example: Exercise E2 / curves and tangents"
     validations:
       required: true
   - type: textarea
     id: observation
     attributes:
-      label: What did you expect, and what did you observe?
-      description: Include the map and point or parameter values. A thesis page reference helps.
+      label: What did you expect to understand, and what remains unclear?
+      description: Include the case link or point and parameter values where useful.
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: How did you run it?
-      description: Browser and version, or Python version and reproduction command.
+      label: How did you view it?
+      description: Browser and version, screen size or Python reproduction command.

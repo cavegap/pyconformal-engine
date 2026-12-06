@@ -360,10 +360,11 @@ def rewrite(content: str, source: Path, root: Path) -> str:
 
 def document(content: str, source: Path, root: Path) -> str:
     """Render a Markdown companion page with shared navigation and typography."""
-    body = markdown.markdown(content, extensions=["tables", "fenced_code", "toc", MathExtension()])
-    body = body.replace("<table>", '<div class="table-scroll"><table>').replace(
-        "</table>", "</table></div>"
+    body = markdown.markdown(
+        content, extensions=["tables", "fenced_code", "toc", "md_in_html", MathExtension()]
     )
+    body = re.sub(r"<table(\s[^>]*)?>", r'<div class="table-scroll"><table\1>', body)
+    body = body.replace("</table>", "</table></div>")
     title = next(
         (line.lstrip("# ") for line in content.splitlines() if line.startswith("# ")),
         source.stem,
@@ -378,7 +379,7 @@ def document(content: str, source: Path, root: Path) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)} | PyConformal Engine</title><link rel="stylesheet" href="{root_link("assets/site.css")}"><link rel="stylesheet" href="{root_link("assets/math.css")}"></head>
 <body><header class="site-header"><a class="brand" href="{root_link("index.html")}">PyConformal Engine</a>
-<nav aria-label="Main"><a href="{root_link("examples/index.html")}">Gallery</a><a href="{root_link("docs/thesis-guide.html")}">Learn</a><a href="{root_link("docs/reproducibility.html")}">Reproduce</a><a href="{root_link("docs/sources-and-scope.html")}">Sources and scope</a><a href="{REPOSITORY}">GitHub</a></nav></header>
+<nav aria-label="Main"><a href="{root_link("examples/index.html")}">Gallery</a><a href="{root_link("docs/explore.html")}">Learn</a><a href="{root_link("docs/reproducibility.html")}">Reproduce</a><a href="{root_link("docs/sources-and-scope.html")}">Sources and scope</a><a href="{REPOSITORY}">GitHub</a></nav></header>
 <main class="document"><p class="breadcrumb"><a href="{root_link("index.html")}">Home</a> / Companion</p>
 {body}
 <p class="source-link"><a href="{source_url}">Read this page in the repository</a></p></main>
@@ -597,6 +598,9 @@ def build(root: Path = ROOT) -> Path:
                 if source.suffix == ".svg" and relative not in {
                     Path("web/landing/pyconformal-mark.svg"),
                     Path("web/landing/pyconformal-symbol.svg"),
+                    Path("web/landing/learn-shapes.svg"),
+                    Path("web/landing/learn-fields.svg"),
+                    Path("web/landing/learn-maps.svg"),
                     Path("web/landing/pyconformal-wordmark-dark.svg"),
                     Path("web/landing/pyconformal-wordmark-light.svg"),
                 }:

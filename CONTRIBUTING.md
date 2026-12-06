@@ -28,6 +28,9 @@ python scripts/verify_browser_math.py
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy
+python scripts/example_dependencies.py
+node scripts/build_gallery_previews.cjs
+node scripts/check_surface_models.cjs
 python scripts/build_pages.py
 node scripts/check_site_browser.cjs
 ```
@@ -43,3 +46,11 @@ Define symbols, units, domain, branch and normalization next to a new equation. 
 ## Review and publication
 
 Keep generated `site/`, coverage, caches and local benchmark files out of Git. Submit a focused pull request to `main`. The quality gate requires every configured check, including macOS jobs; publish only through the verified workflow. A pushed branch or local build does not mean the public site has changed.
+
+## Choose an issue template
+
+Use Software bug for behavior or rendering failures, Mathematical check for an equation or numerical discrepancy, Application proposal for a new use case, and Reader feedback for explanations. Include a case link and expected versus observed results. Discussions are not currently enabled; use the issue tracker.
+
+## GitHub and website mathematics
+
+Keep Markdown equations in standard dollar-delimited LaTeX so GitHub can render them. Layout containers that contain Markdown use the markdown attribute supported by the site builder. Standalone HTML demonstrations may use data-tex with a readable fallback. Do not leave empty data-tex formula elements in Markdown documents. Rebuild both languages after changing mathematical prose.

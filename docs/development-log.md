@@ -1,5 +1,10 @@
 # Development log
 
+## 6 December 2026 · Web laboratory 0.2.0-preview
+
+Expanded the gallery to 18 cases, including catenoid films, analytic texture charts and synthetic LSCM flattening. Revised learning, reproduction, notation, scope and credits. The repository now uses compact documentation indexes, conditional source citations and contribution templates for software, mathematics, applications and reader feedback. The Python package remains version 0.1.0a1.
+
+
 This log records local development, not published package releases.
 Version-control commits remain the authoritative file history.
 

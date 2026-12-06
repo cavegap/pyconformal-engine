@@ -1,0 +1,31 @@
+name: Mathematical check
+description: Question an equation, assumption, coordinate convention or numerical result.
+title: "[Mathematics] "
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Page, equation, function or case link
+    validations:
+      required: true
+  - type: textarea
+    id: concern
+    attributes:
+      label: Mathematical question or suspected discrepancy
+      description: State the domain, branch, normalization, units and parameters where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Expected result and comparison evidence
+      description: Include a derivation, primary reference or independent calculation. Distinguish tolerance from measurement uncertainty.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproducible calculation
+      description: Share a case link, short script or exact sequence of controls.
+    validations:
+      required: true

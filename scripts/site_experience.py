@@ -20,6 +20,7 @@ class Sections(HTMLParser):
             self.lines.append(self.lines[-1] + len(line))
         self.stack: list[tuple[str, int, str]] = []
         self.spans: list[tuple[int, int, str]] = []
+        self.paragraphs: list[tuple[int, int, str]] = []
 
     def position(self) -> int:
         """Return the source offset of the current token."""
@@ -28,17 +29,21 @@ class Sections(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         """Track balanced sections, including their original attributes."""
-        if tag in {"section", "div"}:
+        if tag in {"section", "div", "aside", "p"}:
             self.stack.append((tag, self.position(), dict(attrs).get("class") or ""))
 
     def handle_endtag(self, tag: str) -> None:
         """Record the end of a complete source section."""
-        if tag not in {"section", "div"} or not self.stack:
+        if tag not in {"section", "div", "aside", "p"} or not self.stack:
             return
         opening, start, classes = self.stack.pop()
         if opening != tag:
             raise ValueError("Unbalanced experiment markup")
-        self.spans.append((start, self.position() + len(tag) + 3, classes))
+        span = (start, self.position() + len(tag) + 3, classes)
+        if tag == "p":
+            self.paragraphs.append(span)
+        else:
+            self.spans.append(span)
 
 
 def gallery_cards(root: Path) -> dict[str, tuple[str, str]]:
@@ -93,13 +98,35 @@ def related_experiments(slugs: list[str], cards: dict[str, tuple[str, str]], cur
     )
 
 
+def example_navigation(source: str, title: str) -> str:
+    """Replace differing top return links with one explicit route."""
+    main = re.search(r"<main\b[^>]*>", source)
+    heading = re.search(r"<h1\b", source)
+    if main is None or heading is None:
+        return source
+    prefix = source[main.end() : heading.start()]
+    prefix = re.sub(r"<nav\b.*?</nav>", "", prefix, flags=re.DOTALL)
+    prefix = re.sub(r"<a\b.*?</a>", "", prefix, flags=re.DOTALL)
+    prefix = re.sub(r'<div class="project">.*?</div>', "", prefix, flags=re.DOTALL)
+    prefix = prefix.replace("·", "")
+    navigation = (
+        '<nav class="example-breadcrumb" aria-label="Example navigation"><ol>'
+        '<li><a href="../index.html">Home</a></li>'
+        '<li><a href="index.html">Gallery</a></li>'
+        '<li><span aria-current="page">' + html.escape(title) + "</span></li></ol></nav>"
+    )
+    return source[: main.end()] + navigation + prefix + source[heading.start() :]
+
+
 def enhance_experiments(output: Path, root: Path) -> None:
     """Put each figure before its derivation and add a reproducible study route."""
     studies = json.loads((root / "web/landing/studies.json").read_text(encoding="utf-8"))
     cards = gallery_cards(root)
     for slug, study in studies.items():
         path = output / "examples" / f"{slug}.html"
-        source = path.read_text(encoding="utf-8")
+        source = example_navigation(
+            path.read_text(encoding="utf-8"), study.get("title", slug.replace("-", " "))
+        )
         parser = Sections(source)
         parser.feed(source)
         workspace = next(
@@ -110,6 +137,16 @@ def enhance_experiments(output: Path, root: Path) -> None:
             for span in parser.spans
             if span[1] <= workspace[0]
             and set(span[2].split()) & {"formula-panel", "context-section", "example-guide", "how"}
+        ]
+        purpose_end = max(
+            (end for _, end, classes in parser.spans if "case-purpose" in classes.split()),
+            default=0,
+        )
+        explanations += [
+            span
+            for span in parser.paragraphs
+            if purpose_end <= span[0] < span[1] <= workspace[0]
+            and not any(start <= span[0] and span[1] <= end for start, end, _ in explanations)
         ]
         # Move complete, balanced blocks; numerical code and element IDs stay intact.
         chunks = "\n".join(source[start:end] for start, end, _ in sorted(explanations))

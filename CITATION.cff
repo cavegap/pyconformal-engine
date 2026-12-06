@@ -1,13 +1,12 @@
 cff-version: 1.2.0
 title: "PyConformal Engine"
 message: >-
-  If you use this software, please cite both the software itself
-  and the underlying thesis listed in the `references` field.
+  Cite this software when using its implementation. Cite the thesis and
+  scientific references when using their historical material or methods.
 type: software
 authors:
   - family-names: "Vega Penagos"
-    given-names: "Cesar A"
-    affiliation: "N/A"
+    given-names: "Cesar A."
 repository-code: "https://github.com/cavegap/pyconformal-engine"
 url: "https://cavegap.github.io/pyconformal-engine/"
 abstract: >-
