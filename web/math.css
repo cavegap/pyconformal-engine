@@ -55,3 +55,6 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math;font-si
 @media(max-width:450px){.sources-shortcuts a{grid-template-columns:1fr}.sources-overview,.sources-thermal,.source-group,.source-assets section{padding:14px 16px}.document .portrait-table{font-size:13px}.portrait-table td,.portrait-table th{padding:9px}}
 
 .source-column{display:flex;flex-direction:column;gap:16px;min-width:0}.source-column>.source-group{flex:0 0 auto}.source-groups{align-items:start}
+
+/* Markdown can wrap the shortcut links; keep their three-column layout. */
+.sources-shortcuts>p{display:contents}.sources-actions>p{display:contents}

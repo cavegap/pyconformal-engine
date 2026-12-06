@@ -82,3 +82,20 @@ def test_english_is_static_default_and_spanish_has_native_link(tmp_path: Path) -
     assert "Web version 0.2.0-preview" in english
     assert "Versión web 0.2.0-preview" in spanish
     assert '<time datetime="2026-12-06">2026-12-06</time>' in english
+
+
+def test_project_footer_follows_continuation_and_keeps_its_links() -> None:
+    from scripts.site_languages import place_page_footer
+
+    source = (
+        '<html><body><main><section>Figure</section><footer><a href="index.html">'
+        'Gallery</a><p class="project-credit">Author</p></footer>'
+        '<section id="next">Continue</section></main><script src="model.js"></script>'
+        "</body></html>"
+    )
+    rendered = place_page_footer(source)
+    assert rendered.index("</main>") < rendered.index('<footer class="site-footer">')
+    assert rendered.index('id="next"') < rendered.index("<footer")
+    assert '<a href="index.html">Gallery</a>' in rendered
+    assert rendered.count("<footer") == 1
+    assert place_page_footer(rendered) == rendered

@@ -91,3 +91,10 @@ body.page-gallery,body.page-example,body.page-document{background:radial-gradien
 
 /* The web revision is independent of the Python package release. */
 .site-version{font:12px/1.6 system-ui;margin:10px 0 0;max-width:100%;overflow-wrap:anywhere}.page-landing footer{flex-wrap:wrap}.page-landing footer .site-version{flex-basis:100%;color:#b9cbbd;margin:0}
+
+/* The page footer follows all content; short pages still reach the viewport bottom. */
+body.page-landing,body.page-gallery,body.page-example,body.page-document{display:flex;flex-direction:column;min-height:100svh}
+body.page-landing>main,body.page-gallery>main,body.page-example>main,body.page-document>main{flex:1 0 auto;margin-block:0}
+body.page-landing>main,body.page-gallery>main,body.page-example>main{width:100%}
+body>.site-footer{flex:0 0 auto;width:100%;margin-block:0}
+.page-landing>header,.page-gallery>.site-header,.page-document>.site-header{width:100%}

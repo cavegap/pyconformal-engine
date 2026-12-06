@@ -8,3 +8,5 @@
 @media(max-width:1000px){.page-gallery .discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-main .gallery-intro{grid-template-columns:minmax(0,1fr) 110px;padding:22px}.figure-grid{grid-template-columns:1fr}.figure-grid article:last-child{grid-column:auto}.figure-grid article:last-child a{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 @media(max-width:600px){.page-gallery .discovery-grid{grid-template-columns:1fr;gap:16px}.gallery-main{padding:20px 20px 30px}.gallery-main .gallery-intro{padding:20px;grid-template-columns:1fr}.gallery-main .gallery-intro h1{font-size:36px}.card-preview{aspect-ratio:9/4}.page-gallery .card-copy h3{font-size:23px}.figure-grid a,.figure-grid article:last-child a{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.figure-grid h3{font-size:19px}.figure-grid article:last-child .figure-preview{max-width:none}}
 @media(prefers-reduced-motion:reduce){.discovery-card{transition:none}}
+
+@media(min-width:1001px){.card-copy{padding:14px}.page-gallery .card-copy h3{font-size:22px;line-height:1.2}.card-copy>p:not(.card-topic){font-size:13px;line-height:1.5;margin-bottom:10px}}
