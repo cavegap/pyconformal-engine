@@ -702,8 +702,15 @@ console.log(language,name,width,'passed');
 async function navigateLanguage(relative, language, suffix) {
   await call('Page.navigate',{url:new URL(relative,base).href});
   for(let i=0;i<150;i++){
-    const r=await call('Runtime.evaluate',{expression:`document.readyState==='complete' && document.documentElement.lang===${JSON.stringify(language)} && location.pathname.endsWith(${JSON.stringify(suffix)})`,returnByValue:true});
-    if(r.result.value)return;await sleep(80);
+    try {
+      const r=await call('Runtime.evaluate',{expression:`document.readyState==='complete' && document.documentElement.lang===${JSON.stringify(language)} && location.pathname.endsWith(${JSON.stringify(suffix)})`,returnByValue:true});
+      if(r.result.value)return;
+    } catch(error) {
+      // The old document can disappear between Page.navigate and this read.
+      // Retry only that transient context loss; assertions still run on the destination.
+      if(!/Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id/.test(String(error)))throw error;
+    }
+    await sleep(80);
   }
   throw Error('Language navigation did not settle: '+relative);
 }
