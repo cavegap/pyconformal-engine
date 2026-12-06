@@ -1,0 +1,8 @@
+<svg class="gallery-intro-art intro-reproduce" viewBox="0 0 260 240" aria-hidden="true" focusable="false">
+<path class="intro-axis" d="M34 32V100H225M34 120V188H225"/>
+<path class="intro-curve" d="M40 78L80 48L120 64L166 30L210 48"/>
+<path class="intro-curve intro-copy" d="M40 166L80 136L120 152L166 118L210 136"/>
+<circle class="intro-dot intro-repro-point" cx="40" cy="78" r="5"/><circle class="intro-dot intro-repro-point" cx="40" cy="166" r="5"/>
+<text class="intro-small" x="12" y="66">A</text><text class="intro-small" x="12" y="154">B</text>
+<path class="intro-match" d="M103 214L113 224L136 201"/><text class="intro-math" x="148" y="222">A = B</text>
+</svg>

@@ -1,0 +1,6 @@
+<svg class="gallery-intro-art intro-sources" viewBox="0 0 260 240" aria-hidden="true" focusable="false">
+<g class="intro-papers"><path d="M17 30H64V80H17ZM27 44H54M27 54H54M27 64H46M17 105H64V155H17ZM27 119H54M27 129H54M27 139H46M17 180H64V230H17ZM27 194H54M27 204H54M27 214H46"/></g>
+<path class="intro-evidence" d="M70 55C125 55 111 130 165 130M70 130H165M70 205C125 205 111 130 165 130"/>
+<circle class="intro-result-ring" cx="199" cy="130" r="33"/><text class="intro-result-text" x="199" y="139">f(z)</text>
+<circle class="intro-result-halo" cx="199" cy="130" r="41"/>
+</svg>

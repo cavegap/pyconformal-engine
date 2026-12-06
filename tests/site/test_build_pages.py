@@ -170,3 +170,21 @@ def test_page_introduction_keeps_heading_anchor_and_following_content(tmp_path: 
     assert '<h1 id="learn">What would you like to understand?</h1>' in rendered
     assert "Predict, then explore." in rendered
     assert rendered.index("</header>") < rendered.index("<section>Case</section>")
+
+
+def test_questions_use_distinct_representative_previews() -> None:
+    from scripts.build_pages import ROOT, page_introduction
+
+    previews = []
+    for source, theme in [
+        ("explore", "learn"),
+        ("reproducibility", "reproduce"),
+        ("sources-and-scope", "sources"),
+        ("notation", "notation"),
+    ]:
+        rendered = page_introduction(
+            "<h1>Question</h1><p>Introduction</p>", ROOT / "docs" / f"{source}.md", ROOT
+        )
+        assert f"gallery-intro-art intro-{theme}" in rendered
+        previews.append(rendered[rendered.index("<svg") : rendered.index("</svg>")])
+    assert len(set(previews)) == 4

@@ -386,16 +386,13 @@ def page_introduction(body: str, source: Path, root: Path) -> str:
     if excerpt.startswith('<div class="sources-overview"'):
         excerpt = re.sub(r"^<div[^>]*>|</div>$", "", excerpt).strip()
     end = heading.end() + (description.end() if description else 0)
-    gallery = root / "examples/index.html"
-    art = ""
-    if gallery.is_file():
-        match = re.search(
-            r'<svg class="gallery-intro-art"[^>]*>.*?</svg>',
-            gallery.read_text(encoding="utf-8"),
-            re.DOTALL,
-        )
-        if match:
-            art = match[0]
+    preview = {
+        "explore": "learn",
+        "reproducibility": "reproduce",
+        "sources-and-scope": "sources",
+    }.get(source.stem, "notation")
+    artwork = root / f"web/landing/intro-{preview}.svg"
+    art = artwork.read_text(encoding="utf-8").strip() if artwork.is_file() else ""
     header = (
         '<header class="page-intro"><div class="page-intro-copy">'
         '<p class="page-intro-kicker">'

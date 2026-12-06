@@ -1,0 +1,6 @@
+<svg class="gallery-intro-art intro-notation" viewBox="0 0 260 240" aria-hidden="true" focusable="false">
+<text class="intro-formula" x="26" y="78">z = x + iy</text>
+<path class="intro-evidence" d="M58 96Q58 146 105 146H209M198 138L209 146L198 154"/>
+<rect class="intro-function" x="106" y="119" width="65" height="53" rx="9"/><text class="intro-result-text" x="138" y="153">f</text>
+<text class="intro-formula" x="190" y="191">w</text><text class="intro-small" x="38" y="216">w = f(z)</text>
+</svg>

@@ -111,3 +111,15 @@ body>.site-footer{flex:0 0 auto;width:100%;margin-block:0}
 .document .learn-path h2,.document .repro-asset h3,.document .source-group h3,.document .source-assets h3{font-size:24px;line-height:1.25;text-wrap:pretty}
 .repro-entry a,.sources-shortcuts a{border-radius:8px;background:#fffaf2}
 @media(max-width:650px){.page-document main.document,.page-gallery main.gallery-main{padding:20px}.page-document .page-intro{grid-template-columns:minmax(0,1fr) 95px;padding:20px;gap:10px 16px}.page-intro-copy{display:contents}.page-intro-kicker{grid-column:1}.page-document .document .page-intro h1{grid-column:1;font-size:36px}.page-intro-copy>p:not(.page-intro-kicker){grid-column:1/-1;font-size:16px}.page-document .page-intro .gallery-intro-art{grid-column:2;grid-row:1/3}.page-document .document>h2,.page-gallery .gallery-main>h2{font-size:28px}}
+
+/* Each invitation has its own mathematical schematic. */
+.page-intro .intro-axis{fill:none;stroke:#94b4a2;stroke-width:1;opacity:.5}
+.page-intro .intro-shape{fill:#8ec4b622;stroke:#92cabb;stroke-width:2.3;stroke-linejoin:round}.page-intro .intro-shape-image{fill:#eec87918;stroke:#eec879}
+.page-intro .intro-angle{fill:none;stroke:#eec879;stroke-width:2}.page-intro .intro-dot{fill:#ffce75;stroke:#153f32;stroke-width:2}
+.page-intro .intro-link{fill:none;stroke:#9bc4b2;stroke-width:1.7}.page-intro .intro-math{fill:#f4deaf;font:italic 21px Georgia,serif}.page-intro .intro-small{fill:#b9d7c8;font:16px system-ui}
+.intro-turned{transform-origin:164px 200px;animation:intro-angle-turn 7s ease-in-out infinite}
+.intro-curve{fill:none;stroke:#91c9b8;stroke-width:2.4;stroke-linejoin:round}.intro-copy{stroke:#eec879;stroke-dasharray:5 4}.intro-repro-point{animation:intro-repeat-point 8s ease-in-out infinite}.intro-match{fill:none;stroke:#91c9b8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.intro-papers{fill:none;stroke:#a4c8b7;stroke-width:1.6;stroke-linecap:round}.intro-evidence{fill:none;stroke:#eec879;stroke-width:1.8;stroke-dasharray:4 7;animation:intro-grid-flow 9s linear infinite}
+.intro-result-ring,.intro-function{fill:#1b493a;stroke:#91c9b8;stroke-width:1.8}.intro-result-text{fill:#f5deac;text-anchor:middle;font:italic 27px Georgia,serif}.intro-result-halo{fill:none;stroke:#eec879;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:intro-grid-pulse 4s ease-in-out infinite}.intro-formula{fill:#f4deaf;font:italic 27px Georgia,serif}
+@keyframes intro-angle-turn{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes intro-repeat-point{0%,100%{transform:translate(0,0)}20%,80%{transform:translate(40px,-30px)}35%,65%{transform:translate(80px,-14px)}50%{transform:translate(126px,-48px)}}

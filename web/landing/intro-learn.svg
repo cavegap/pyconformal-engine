@@ -1,0 +1,8 @@
+<svg class="gallery-intro-art intro-learn" viewBox="0 0 260 240" aria-hidden="true" focusable="false">
+<path class="intro-axis" d="M16 106H106M30 115V28M150 211H246M164 220V125"/>
+<path class="intro-shape" d="M30 95L96 95L75 40Z"/><path class="intro-angle" d="M48 95A18 18 0 0 0 41 81"/>
+<circle class="intro-dot" cx="30" cy="95" r="4"/><text class="intro-math" x="49" y="81">θ</text>
+<path class="intro-link" d="M114 82Q158 81 185 116M177 110L185 116L185 105"/>
+<text class="intro-math" x="144" y="75">f</text>
+<g class="intro-turned"><path class="intro-shape intro-shape-image" d="M164 200L226 177L187 132Z"/><path class="intro-angle" d="M181 194A18 18 0 0 0 169 183"/><circle class="intro-dot" cx="164" cy="200" r="4"/><text class="intro-math" x="180" y="179">θ</text></g>
+</svg>
