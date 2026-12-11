@@ -69,3 +69,7 @@ from pyconformal.cartography import peirce_quincuncial_inverse
 
 longitude, latitude = peirce_quincuncial_inverse([0j, 0.3 + 0.5j])
 ```
+
+The inverse above accepts the global tile chart. Scalar inputs produce zero-dimensional arrays; cut and pole copies need geographic equivalence rather than exact tile recovery. Scale and raster helpers are example workflows, not extra public API exports.
+
+[Inverse contract and boundary representatives](peirce-global.md#python-inverse-and-boundary-copies)

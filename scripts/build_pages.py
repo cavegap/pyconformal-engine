@@ -365,6 +365,7 @@ def page_introduction(body: str, source: Path, root: Path) -> str:
         return body
     questions = {
         "explore": "What would you like to understand?",
+        "applications": "What problem would you like to explore?",
         "reproducibility": "What would you like to reproduce?",
         "sources-and-scope": "Where does each result come from?",
         "notation": "What do the symbols mean?",
@@ -388,6 +389,8 @@ def page_introduction(body: str, source: Path, root: Path) -> str:
     end = heading.end() + (description.end() if description else 0)
     preview = {
         "explore": "learn",
+        "applications": "applications",
+        "sensor-pilot": "sensor",
         "reproducibility": "reproduce",
         "sources-and-scope": "sources",
     }.get(source.stem, "notation")
@@ -434,6 +437,19 @@ def document(content: str, source: Path, root: Path) -> str:
 {body}
 <p class="source-link"><a href="{source_url}">Read this page in the repository</a></p></main>
 <footer class="site-footer"><p class="project-credit">PyConformal · Conceived and developed by Cesar A. Vega Penagos.</p></footer></body></html>'''
+    if source.stem == "applications":
+        dependencies = [
+            "sc-square",
+            "peirce-map",
+            "sensor-sensitivity-model",
+            "surface-models",
+            "gallery-preview",
+        ]
+        scripts = "".join(
+            f'<script src="{root_link("examples/assets/js/" + name + ".js")}" defer></script>'
+            for name in dependencies
+        )
+        page = page.replace("</body>", scripts + "</body>")
     return rewrite(page, source, root)
 
 

@@ -12,6 +12,9 @@ Choose a browser experiment, a mathematical model or a reproduction task. The we
 
 ## Models and applications
 
+- [Applications: five problem-led routes](applications.md)
+- [Ideal sensor pilot: inputs, outputs and checks](sensor-pilot.md)
+
 - [Möbius maps and inverse checks](mobius-lab.md)
 - [Fixed Schwarz–Christoffel square](schwarz-christoffel-square.md)
 - [Electrostatics](square-electrostatics.md)

@@ -18,6 +18,10 @@ upper half-plane and the [Schwarz–Christoffel map](schwarz-christoffel-square.
 sends that half-plane to the square. The outputs are dimensionless,
 with real and imaginary coordinates in `[-1, 1]`.
 
+This northern square is not the global tile, even though both have the same numeric bounds. The conversion and the global-only inverse contract are explained in the global notes.
+
+[Distinguish the charts before using the inverse](peirce-global.md#python-inverse-and-boundary-copies)
+
 | Equatorial longitude relative to λ₀ | Square corner |
 | --- | --- |
 | 45° E | `1 − i` |
@@ -32,12 +36,12 @@ as spherical coordinates for this illustration. [Aristarchus](https://planetaryn
 
 ## Verification
 
-Tests check the pole, equator, corner order, longitude wrapping and
-local orthogonality. At `λ₀ = 0`, a comparison with PROJ 9.5.1 used
+Tests check pole, equator, corner order, longitude wrapping and local orthogonality. The recorded forward comparison of 10 December 2026 used pyproj 3.7.1 / PROJ 9.5.1 at central meridian zero with:
+
 `+proj=peirce_q +shape=nhemisphere +lon_0=0 +R=1`. Dividing the
 PROJ coordinates by `√2 R_F(0, 1, 2)` puts both outputs on the
 same square scale. The maximum absolute coordinate separation was
-`3.34e-8` across 192 samples. [PROJ Peirce quincuncial](https://proj.org/en/stable/operations/projections/peirce_q.html)
+`3.339e-8` across 192 samples. [PROJ Peirce quincuncial](https://proj.org/en/stable/operations/projections/peirce_q.html)
 
 From the repository root after installing the package, run:
 
@@ -54,3 +58,5 @@ w = north_hemisphere_to_square(longitude=-9.38, latitude=51.62)
 
 The [global graticule](peirce-global.md) adds the four southern triangles
 and verifies the joins and repeated boundary points.
+
+This comparison checks the forward northern chart; it does not independently test the public inverse, which accepts global coordinates.

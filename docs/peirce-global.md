@@ -32,12 +32,17 @@ ordinary local conformality of the map fails.
 
 ## Verification
 
-Tests check the equator from both sides, the paired edge limits, all four
-south-pole copies, and rotation of the central meridian. A separate
-comparison used PROJ 9.5.1 with
-`+proj=peirce_q +shape=square +lon_0=0 +R=1`. Dividing the PROJ
-coordinates by `2 R_F(0, 1, 2)` gives the same normalization. The
-maximum absolute difference was `2.62e-8` across 432 points.
+Tests check the equator from both sides, paired edge limits, south-pole copies and central-meridian rotation. The recorded forward comparison of 10 December 2026 used pyproj 3.7.1 / PROJ 9.5.1 with the spherical square convention and central meridian zero.
+
+`+proj=peirce_q +shape=square +lon_0=0 +R=1`
+
+The normalization divisor is
+
+$$
+2R_F(0,1,2).
+$$
+
+The maximum normalized coordinate difference was 2.622e-8 across 432 global points. The northern comparison used 192 points and reached 3.339e-8 in its own chart. These are forward comparisons; neither they nor round trips establish independent inverse accuracy or execute the separate E2 research experiment.
 
 ```bash
 python examples/peirce_global.py
@@ -49,6 +54,33 @@ from pyconformal.cartography import peirce_quincuncial
 
 w = peirce_quincuncial(longitude=-11.22, latitude=-43.30)
 ```
+
+## Python inverse and boundary copies
+
+The northern square and the global tile share the numeric bounds [-1,1] in each coordinate, but they are different charts. Write H for the northern output and P for the global output. For northern latitudes only:
+
+$$
+P=\frac{1+i}{2}H.
+$$
+
+The public inverse accepts global tile coordinates only. At longitude 45° and latitude 0° with central meridian zero, H is 1−i and P is 1. Passing the unconverted H to the inverse is not a domain error: that same number is a valid global south-pole corner. Preserve the chart identity with the coordinates.
+
+```python
+from pyconformal.cartography import (
+    north_hemisphere_to_square,
+    peirce_quincuncial_inverse,
+)
+
+H = north_hemisphere_to_square(45, 0)
+P = H * (0.5 + 0.5j)
+longitude, latitude = peirce_quincuncial_inverse(P)
+print(longitude.shape, latitude.shape)  # () ()
+print(longitude.item(), latitude.item())  # approximately 45, 0 degrees
+```
+
+A scalar inverse input returns two zero-dimensional float64 arrays, not two ordinary Python floats; use .item() for scalar values. Array inputs retain their shape. Longitude and latitude are returned in degrees.
+
+Cuts and poles have geographically equivalent tile copies. The inverse returns no sheet identifier, so projecting an inverse result need not recover the original boundary copy. Compare geographic equivalence there instead. At either pole, longitude is undefined; the inverse returns the central meridian wrapped into [-180°,180°), rather than recovering a physical longitude.
 
 The [global lunar mosaic](peirce-mosaic.md) inverse-samples LROC imagery
 into this square and measures local scale relative to the spherical surface.

@@ -81,7 +81,7 @@ def test_english_is_static_default_and_spanish_has_native_link(tmp_path: Path) -
     assert spanish.count('class="site-version"') == 1
     assert "Web version 0.2.0-preview" in english
     assert "Versión web 0.2.0-preview" in spanish
-    assert '<time datetime="2026-12-06">2026-12-06</time>' in english
+    assert '<time datetime="2026-12-10">2026-12-10</time>' in english
 
 
 def test_project_footer_follows_continuation_and_keeps_its_links() -> None:

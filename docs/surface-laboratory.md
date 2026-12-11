@@ -12,7 +12,9 @@ The sphere and cylinder have exact analytic charts. The finite stereographic squ
 
 ## [Synthetic folded patch](../examples/cortical-flattening.html)
 
-The patch has 225 vertices and 392 triangles. An independent educational LSCM solver minimizes area-weighted Cauchy–Riemann residuals with two pinned boundary vertices. It reports relative solver residual, triangle reversals and singular-value ratio K. The model is synthetic, not an anatomical reconstruction; Hurdal and Stephenson used a different method, circle packing.
+The patch has 225 vertices and 392 triangles. The educational LSCM solver minimizes an area-weighted Cauchy–Riemann energy with two pinned vertices. Their UV positions choose translation, rotation and scale, not physical dimensions or the complete boundary. The model is synthetic, not an anatomical reconstruction; Hurdal and Stephenson used a different method, circle packing.
+
+Read the diagnostics separately: the solver residual measures relative stationarity of the normal equations, whereas the CR energy measures the weighted conformal objective. K is maximum stretch divided by minimum stretch; absolute and signed Jacobian determinants describe area scale and orientation. The reversed-triangle count includes nonpositive signed area, including degenerations. Neither convergence nor a zero counter guarantees a globally injective or overlap-free map.
 
 ## Checks and reproducibility
 
@@ -20,7 +22,25 @@ Run the deterministic geometric checks from the repository root. They verify ana
 
     node scripts/check_surface_models.cjs
 
-Use case links and exports to preserve the inputs. The mathematical kernel is examples/assets/js/surface-models.js and the paired renderer is examples/assets/js/surface-lab.js. The gallery uses the same analytic kernel; the folded preview is schematic, while the opened case computes the LSCM map.
+Use case links and exports to preserve the inputs. The browser kernel is examples/assets/js/surface-models.js and the paired renderer is examples/assets/js/surface-lab.js. Gallery and Applications reuse the same model scenes; the folded miniature caches an LSCM solution, while the opened experiment recomputes the selected case. Miniatures omit controls and fine labels.
+
+## Python calculations and exports
+
+The Python surface module provides the catenoid, inverse stereographic and cylinder charts, the synthetic mesh and an area-weighted LSCM fit. The solver uses sparse LSQR with two fixed vertices and returns UV coordinates, triangle dilatation, signed area ratios and convergence diagnostics. A converged fit does not guarantee global injectivity.
+
+Run these commands from the repository root after installing the package. The figure script writes three PNG figures and two CSV tables; the comparison script requires Node.js and checks the shipped browser kernels against the Python implementations.
+
+```python
+from pyconformal.surfaces import flatten_folded_patch
+
+result = flatten_folded_patch(amplitude=1.0)
+print(result.uv.shape, result.flips, result.worst, result.residual)
+```
+
+```bash
+python examples/surface_models.py --output-dir output/surfaces
+python scripts/verify_surface_browser_math.py
+```
 
 ## Credits and further reading
 

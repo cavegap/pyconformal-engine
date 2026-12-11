@@ -2,7 +2,7 @@
 
 The HTML entry points stay in this folder. Their JavaScript, styles, images and datasets are grouped in assets/. Keep the complete folder when copying an experiment.
 
-[Browse all fifteen interactive cases](index.html)
+[Browse all eighteen interactive cases](index.html)
 
 | Experiment | Reference notes |
 | --- | --- |
@@ -21,6 +21,9 @@ The HTML entry points stay in this folder. Their JavaScript, styles, images and 
 | [Peirce atlas](peirce-atlas.html) | [Model and scope](../docs/peirce-atlas.md) |
 | [Lunar tracing](lunar-thesis-interactive.html) | [Model and scope](../docs/lunar-thesis-outlines.md) |
 | [Square torus](riemann-torus.html) | [Model and scope](../docs/local-and-global.md) |
+| [Catenoid film](catenoid.html) | [Model and scope](../docs/surface-laboratory.md) |
+| [Texture charts](surface-texture.html) | [Model and scope](../docs/surface-laboratory.md) |
+| [Synthetic folded patch](cortical-flattening.html) | [Model and scope](../docs/surface-laboratory.md) |
 
 ## Run from the repository root
 
@@ -29,9 +32,11 @@ python -m pip install -e .
 python examples/group_p.py
 python examples/sensor_sensitivity.py
 python examples/reader_checks.py
+python examples/surface_models.py --output-dir output/surfaces
+python examples/riemann_torus.py --output-dir output/torus
 ```
 
-Figure generators save to examples/assets/images/. The sensor script prints CSV to standard output. The numerical reader checkpoints do not require a browser.
+Traditional figure generators save to examples/assets/images/; the torus and surface commands above use the specified output directory. The sensor sweep prints CSV to standard output. The sensor pilot writes predictions, a blank measurement sheet and metadata to examples/output/sensor-pilot. Reader checkpoints do not require a browser.
 
 [Complete reproduction commands](../docs/reproducibility.md)
 

@@ -11,7 +11,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 WEB_VERSION = "0.2.0-preview"
-WEB_UPDATED = "2026-12-06"
+WEB_UPDATED = "2026-12-10"
 
 
 def place_page_footer(content: str) -> str:
@@ -168,6 +168,32 @@ def editions(output: Path, root: Path) -> None:
             else:
                 original = original.replace(
                     "</main>", '</main><footer class="site-footer">' + credit + "</footer>", 1
+                )
+
+        if (output / "docs/applications.html").is_file():
+            destinations = [
+                ("examples/index.html", "Gallery"),
+                ("docs/applications.html", "Applications"),
+                ("docs/explore.html", "Learn"),
+                ("docs/reproducibility.html", "Reproduce"),
+                ("docs/sources-and-scope.html", "Sources and scope"),
+            ]
+            links = []
+            for target, label in destinations:
+                href = posixpath.relpath((output / target).as_posix(), page.parent.as_posix())
+                current = ' aria-current="page"' if relative.as_posix() == target else ""
+                links.append(f'<a href="{href}"{current}>{label}</a>')
+            links.append('<a href="https://github.com/cavegap/pyconformal-engine">GitHub</a>')
+            navigation = '<nav aria-label="Main">' + "".join(links) + "</nav>"
+            original = re.sub(
+                r'<nav aria-label="Main">.*?</nav>', navigation, original, count=1, flags=re.DOTALL
+            )
+            if relative.as_posix() == "index.html":
+                original = original.replace(
+                    "</footer>",
+                    '<nav class="footer-local-links" aria-label="About and citation">'
+                    '<a href="#about">About PyConformal</a><a href="#cite">Cite</a></nav></footer>',
+                    1,
                 )
 
         version = (
