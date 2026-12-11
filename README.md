@@ -106,7 +106,7 @@ Open http://127.0.0.1:8000. Edit source files, then rebuild; site/ is generated 
 
 The Python package is a research preview, version 0.1.0a1. The web laboratory has its own version, 0.2.0-preview. These identify different components; a web update does not imply a new Python package release.
 
-Browser-only experiments include analytic surface charts and an educational LSCM fit on a synthetic folded patch. Their numerical kernels are JavaScript; they are not all exposed as Python APIs. General polygon solving, spatial dielectric sensing and physical-device calibration remain future work.
+The square torus, analytic surface charts and synthetic LSCM fit now have Python APIs and runnable figure generators alongside their JavaScript interfaces. Independent numerical checks compare both implementations. General polygon solving, spatial dielectric sensing and physical-device calibration remain future work.
 
 ## Contribute
 

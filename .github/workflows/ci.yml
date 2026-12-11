@@ -91,6 +91,9 @@ jobs:
       - name: Run tests
         run: python -m pytest -v
 
+      - name: Surface and torus Python/browser comparison
+        run: python scripts/verify_surface_browser_math.py
+
       - name: Reader exercise checkpoints
         run: python examples/reader_checks.py
 
