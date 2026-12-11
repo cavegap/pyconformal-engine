@@ -113,6 +113,14 @@ Python angle arguments use radians; browser angle controls use degrees.
 For a dilation, $\lambda\ne0$ and $\det D_\lambda=\lambda^2>0$, including
 negative factors.
 
+In Python, `Rotation(theta)` is counterclockwise for positive theta, in radians. `Reflection(theta)` acts as $z\mapsto e^{i\theta}\overline{z}$, with physical axis angle $\theta/2$. It preserves unsigned angles and reverses orientation; it is anti-conformal rather than holomorphic. A negative `Dilation(lambda)` is a rotation by $\pi$ followed by scaling by $|\lambda|$.
+
+Composition is read from right to left: `compose(a, b)` and `a @ b` apply b first, then a. Their matrix is `a.matrix @ b.matrix`.
+
+The Python `LinearMap(matrix)` constructor checks only the 2 × 2 shape, not membership in Group P. It also accepts nonconformal or singular matrices. The group characterization requires a nonzero scalar multiple of an orthogonal matrix; arbitrary instances need not satisfy it.
+
+The numerical predicates are checks, not certificates. `preserves_angles` samples vector pairs; `is_orthogonal`, `equals` and `is_identity` compare matrices numerically. Their `tol` argument sets NumPy atol, while the NumPy default rtol remains active. Passing these checks does not certify exact group membership.
+
 ### Inverse trigonometric functions
 
 The arc prefix denotes an inverse function on its stated range, not a reciprocal. The two-argument angle function keeps the quadrant; its first argument is the vertical coordinate and its second is the horizontal coordinate. At the origin its direction is undefined.

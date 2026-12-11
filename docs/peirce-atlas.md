@@ -13,6 +13,10 @@ triangles in the corners. A selected south pole is one of four equivalent
 boundary copies. The exceptional equatorial points are at edge midpoints.
 These are different roles and are labeled separately.
 
+The atlas uses global tile coordinates, not the unrotated northern-square prototype. Both charts have the same numeric bounds, so the chart must accompany exported coordinates. The global notes explain conversion, scalar inverse results and repeated boundary copies.
+
+[Global coordinates and inverse conventions](peirce-global.md#python-inverse-and-boundary-copies)
+
 ## Four views
 
 | View | What it shows | What its colors mean |
@@ -27,6 +31,8 @@ the pole-relative length scale is `(1+|ζ|²)/sqrt(|1−ζ⁴|)`. Its value is
 one at either pole and diverges at the four exceptional equatorial points.
 Area ratios are the squares of length ratios. Geographic controls use
 degrees; formulas in the page use radians.
+
+Coordinates and relative scale do not give distances in meters. Scale and raster calculations belong to the example scripts, not additional public exports of pyconformal.cartography.
 
 ## Offline assets and validation
 

@@ -328,12 +328,12 @@
  globalThis.GalleryPreviews=Object.freeze({sample,scene,fieldDirection,fieldTrace});
  function init(){
   const ns='http://www.w3.org/2000/svg',preference=matchMedia('(prefers-reduced-motion: reduce)'),active=new Set();
-  const boxes=[...document.querySelectorAll('.card-preview[data-model],.figure-preview[data-model]')],entries=[];
+  const boxes=[...document.querySelectorAll('.card-preview[data-model],.figure-preview[data-model],.application-preview[data-model]')],entries=[];
   const render=(entry,t)=>{
    const nodes=scene(entry.slug,t,document.documentElement.lang).nodes;
    nodes.forEach((node,i)=>{let el=entry.svg.children[i];if(!el||el.localName!==node.tag){const replacement=document.createElementNS(ns,node.tag);if(el)el.replaceWith(replacement);else entry.svg.append(replacement);el=replacement;}
     for(const attr of [...el.attributes])if(!(attr.name in node.attrs))el.removeAttribute(attr.name);
-    for(const [key,value] of Object.entries(node.attrs))if(el.getAttribute(key)!==String(value))el.setAttribute(key,String(value));
+    for(const [key,raw] of Object.entries(node.attrs)){const value=key==='href'&&entry.box.dataset.assetRoot&&String(raw).startsWith('assets/')?entry.box.dataset.assetRoot+raw:String(raw);if(el.getAttribute(key)!==value)el.setAttribute(key,value);}
     if(node.text!==undefined&&el.textContent!==node.text)el.textContent=node.text;
    });
    while(entry.svg.children.length>nodes.length)entry.svg.lastElementChild.remove();

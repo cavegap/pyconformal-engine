@@ -88,6 +88,20 @@ python examples/reader_checks.py
 python examples/reader_checks.py --json
 ```
 
+## Reproduce an application in Python
+
+After preparing the environment, choose one calculation below. The commands describe the checkout used to build this site; an older checkout or separately installed package can have different capabilities even with the same package version. Record the Git revision and local changes.
+
+<div class="repro-models">
+<section class="repro-asset"><h3>Ideal sensor pilot</h3><pre><code class="language-bash">python examples/capacitive_sensor_pilot.py</code></pre><p>Expect 1.210915 pF at 0.25 mm and 1.009733 pF at 0.50 mm for the default geometry. Measured values remain blank.</p><ul><li><code>examples/output/sensor-pilot/predictions.csv</code></li><li><code>examples/output/sensor-pilot/measurements-template.csv</code></li><li><code>examples/output/sensor-pilot/metadata.json</code></li></ul><a class="repro-model-link" href="sensor-pilot.md">Inputs, units and validation protocol</a></section>
+<section class="repro-asset"><h3>Square torus</h3><pre><code class="language-bash">python examples/riemann_torus.py --output-dir examples/output/torus</code></pre><p>Expect one figure and 121 coordinate rows. At the default point, the sphere image has unit norm; the elliptic map identifies a generic pair of torus points.</p><ul><li><code>examples/output/torus/python-square-torus.png</code></li><li><code>examples/output/torus/python-square-torus.csv</code></li></ul><a class="repro-model-link" href="local-and-global.md#python-calculations-and-exports">Torus conventions and Python API</a></section>
+<section class="repro-asset"><h3>Surface charts and LSCM</h3><pre><code class="language-bash">python examples/surface_models.py --output-dir examples/output/surfaces</code></pre><p>Expect three figures and two mesh tables in examples/output/surfaces. At fold amplitude 1, Kmax is approximately 1.25794 with no reversed triangles in this synthetic reference.</p><ul><li><code>python-catenoid.png</code></li><li><code>python-texture-charts.png</code></li><li><code>python-folded-patch.png</code></li><li><code>python-folded-vertices.csv</code></li><li><code>python-folded-triangles.csv</code></li></ul><a class="repro-model-link" href="surface-laboratory.md#python-calculations-and-exports">Surface model records and limitations</a></section>
+</div>
+
+The specified output folders keep generated files apart from sources. Repeating a command replaces files with the same names. Save edited figures elsewhere first. A PNG is a rendered view; the CSV contains the numerical coordinates or predictions for analysis.
+
+[Choose a problem before running a calculation](applications.md)
+
 ## Regenerate assets
 
 Start with one figure. These commands write to the paths shown and replace an existing generated asset at that path. Keep any manually edited figure elsewhere before regenerating it.
@@ -180,11 +194,32 @@ python scripts/verify_browser_math.py
 
 Acceptance criteria: maximum coordinate error at most 1e-9 for the SC square and Peirce samples; maximum relative scale error at most 1e-7 for four derivative references. The script exits with an error if a threshold is exceeded.
 
+## Check the Python and browser models
+
+These checks require Node.js in addition to Python. The torus comparison uses Jacobi identities in Python and a theta series in the browser; the synthetic LSCM fit uses sparse LSQR in Python and PCG in the browser. They share model conventions and procedural geometry, so agreement is not full independence of the mathematical model.
+
+```bash
+python scripts/verify_surface_browser_math.py
+node scripts/check_surface_models.cjs
+```
+
+The cross-language script exits with an error above its limits: 2e-12 for the torus value and sphere coordinates, 2e-11 for its derivative, 2e-14 for analytic charts, 2e-8 for folded UV coordinates, 2e-7 for triangle dilatation and 1e-10 for LSCM energy. These are numerical comparison tolerances in the stated normalized coordinates, not physical uncertainty.
+
+### Independent ideal sensor comparison
+
+```bash
+python examples/verify_coplanar_sensor.py
+```
+
+This script prints boundary-element differences at 24, 48, 96 and 192 panels per strip for five gap-to-width ratios in air. The expected maximum relative difference at 192 panels is about 6.27e-5, or 0.00627%. Inspect the refinement trend: the script reports the differences rather than enforcing a pass threshold. It does not compare a fabricated sensor or a multilayer substrate.
+
+[Read model evidence and its limits](sources-and-scope.md#evidence-and-validation)
+
 ## Keep the HTML dependencies together
 
 Keep the complete checkout or the complete built website when using these examples offline. The table lists direct local JavaScript references in each source HTML; it is not a minimal download manifest.
 
-Keep the CSS, numerical data and images as well. In particular, the heat example uses assets/css/square-heat.css, and lunar pages load local data and image tiles from their scripts. Do not flatten the assets subfolders. Shared language and case tools are added by the complete website build.
+Keep the CSS, numerical data and images as well. The heat example uses assets/css/square-heat.css, and lunar pages load local data and image tiles. The Applications page reuses gallery scenes and their numerical kernels; copy the complete built site rather than only that HTML file. Do not flatten the assets subfolders. Shared language and case tools are added by the website build.
 
 [Open the gallery](../examples/index.html) through the local HTTP server described above.
 
@@ -224,6 +259,8 @@ The atlas uses a fixed central meridian of zero. Its markers are global
 geographic references; the separate thesis-tracing registration remains
 approximate.
 
+[Peirce charts, inverse outputs and boundary copies](peirce-global.md#python-inverse-and-boundary-copies)
+
 ## Case records and model limits
 
 The public experiments can copy a link containing the inputs, selected display mode and model record. Triangle vertices and torus period lifts are included. Opening a compatible link restores that case; invalid or incompatible records are rejected. An explicit English or Spanish path takes precedence over a previously stored language preference.
@@ -238,7 +275,7 @@ Model records identify the formula and state schema, not a physical calibration 
 
 The sensor sweep uses gap and width in millimeters, length in millimeters and capacitance in picofarads. It fixes the vacuum permittivity to 8.8541878128 × 10⁻¹² F/m, matching the original browser sensor. Different CODATA editions used by SciPy can change the final digits. Sensitivity is a centered finite difference with relative step 10⁻⁴; it is not a detection limit.
 
-Available now: fixed-map demonstrations, the ideal electronics models, case comparison and the homogeneous sensor sweep. General polygon solvers, spatial dielectric sensing and manufactured-device validation remain future work. Python snippets are shown only for computations supported by the current Python code; the remaining cases link their reference and reproduction notes.
+Available now: fixed-map demonstrations, ideal electronics, case comparison, the sensor pilot, the square-torus Python map and analytic/discrete surface models. A browser case link is not a universal Python input file: use the documented script arguments or API and preserve the same conventions. General polygon solvers, spatial dielectric sensing and manufactured-device validation remain future work.
 
 Select a gap directly on the sensitivity curve, or focus it and use the left/right arrows, Home and End. Shift plus an arrow takes a larger step. The dashed tangent represents the local derivative at the selected geometry, not a line fitted to the full sweep.
 

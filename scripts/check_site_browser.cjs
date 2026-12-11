@@ -47,14 +47,42 @@ check(document.getElementById('surface-results').textContent!==initial,'paramete
 document.getElementById('camera').value='43';document.getElementById('camera').dispatchEvent(new Event('input',{bubbles:true}));
 check(document.querySelector('.math math'),'native mathematical notation');
 `,
-'gallery-reduced':'examples/index.html','learn-doc':'docs/explore.html','reproduction-doc':'docs/reproducibility.html','sources-doc':'docs/sources-and-scope.html','exercise-doc':'docs/exercises.html',notation:'docs/notation.html'};
+'gallery-reduced':'examples/index.html','learn-doc':'docs/explore.html','applications-doc':'docs/applications.html','sensor-pilot-doc':'docs/sensor-pilot.html','reproduction-doc':'docs/reproducibility.html','sources-doc':'docs/sources-and-scope.html','exercise-doc':'docs/exercises.html',notation:'docs/notation.html'};
 const notationCases=Object.keys(JSON.parse(fs.readFileSync(path.join(root,'web/landing/studies.json'),'utf8')));
 const tests={
+
+'applications-doc':`check(document.querySelectorAll('.application-route').length===5,'five application routes');
+check(document.querySelectorAll('.application-preview[data-model]').length===5&&window.GalleryPreviews,'shared model-driven application miniatures');
+for(const preview of document.querySelectorAll('.application-preview')){const main=preview.closest('.application-card-main'),link=main.querySelector('a.application-card-link');check(link&&link.getAttribute('href')==='../examples/'+preview.dataset.model+'.html','miniature opens the experiment it depicts');check(main.querySelector('h2')&&main.querySelector('.application-action'),'one clear case entry');check(!link.querySelector('a'),'no nested interactive links');}
+
+for(const miniature of document.querySelectorAll('.application-preview')){const r=miniature.getBoundingClientRect();check(r.height<=110&&r.width<=innerWidth,'bounded miniature size');check(miniature.dataset.frame!==undefined,'miniature initialized with a model frame');}
+
+for(const card of document.querySelectorAll('.application-route')){check(card.querySelector('svg'),'route schematic');check(card.querySelector('.application-card-link[href*="examples/"]'),'working experiment link');check(card.querySelector('.application-limits summary'),'model details accessible');}
+check(document.querySelector('a[href="sensor-pilot.html"]'),'executable pilot route');
+check(document.querySelector('main table').textContent.includes('1.210915'),'sensor reference values with units');
+check(document.querySelector('header nav a[href$="applications.html"]'),'shared applications navigation');
+const menu=[...document.querySelector('header nav[aria-label=Main],header nav[aria-label=Principal]').querySelectorAll('a')].map(a=>new URL(a.href).pathname.split('/').pop());
+check(menu.slice(0,5).join(',')==='index.html,applications.html,explore.html,reproducibility.html,sources-and-scope.html','discovery to reproduction navigation order');
+check(document.querySelectorAll('.application-pilot').length===1,'pilot shares the compact panel grid');
+for(const card of document.querySelectorAll('.application-route'))check([...card.querySelectorAll('a')].filter(a=>!a.closest('details')).length===1,'one primary link outside model details');
+if(innerWidth>1000){for(const card of document.querySelectorAll('.application-route'))check(card.getBoundingClientRect().height<460,'compact application panel');}
+
+`,
+'sensor-pilot-doc':`check(document.querySelector('math'),'native sensor equation');
+const commands=[...document.querySelectorAll('pre code')].map(n=>n.textContent).join(' ');
+check(commands.includes('capacitive_sensor_pilot.py')&&commands.includes('verify_coplanar_sensor.py'),'pilot and independent verification commands');
+check(document.querySelector('a[href="applications.html"]'),'return to applications');
+check(document.querySelector('main').textContent.includes('measurements-template.csv'),'measurement template described');
+`,
 'reproduction-doc':`const dependencyTable=[...document.querySelectorAll('main table')].find(table=>table.textContent.includes(L('Direct local scripts','Scripts locales directos')));
 check(dependencyTable&&dependencyTable.querySelectorAll('tbody tr').length===18,'all eighteen source script inventories are readable');
 check(dependencyTable.textContent.includes('square-heat.js')&&dependencyTable.textContent.includes('plot-panel.js'),'recent shared scripts are documented');
 check(document.querySelectorAll('.repro-entry>a').length===3,'three reproduction tasks');
-check(document.querySelectorAll('.repro-asset').length===10,'figure commands include their generated paths');
+check(document.querySelectorAll('.repro-models .repro-asset').length===3,'sensor torus and surface reproduction routes');
+for(const command of ['capacitive_sensor_pilot.py','riemann_torus.py','surface_models.py','verify_surface_browser_math.py','verify_coplanar_sensor.py'])check(document.querySelector('main').textContent.includes(command),'documented executable '+command);
+check(document.querySelector('a[href="sensor-pilot.html"]'),'sensor units and measurement protocol');
+
+check(document.querySelectorAll('.repro-assets .repro-asset').length===10,'traditional figure commands retain their generated paths');
 check(document.querySelectorAll('.command-block').length>15,'commands have copy controls');
 const commands=[...document.querySelectorAll('pre code')].map(code=>code.textContent).join(String.fromCharCode(10));
 for(const required of ['python -m venv .venv','python -m pip install -e .','python examples/reader_checks.py --exercise E6','5/5 numerical checkpoints passed.','--directory site','http://127.0.0.1:8000','git rev-parse HEAD','environment.txt'])check(commands.includes(required),'reproduction instructions include '+required);
@@ -75,9 +103,15 @@ check(document.querySelector('main a[href="thesis-guide.html"]'),'original thesi
 check(document.querySelector('main a[href="reproducibility.html"]'),'Python reproduction remains an explicit next step');
 check(document.querySelectorAll('.learn-path').length===3,'three question-based learning routes');
 for(const route of document.querySelectorAll('.learn-path')){
+ const entry=route.querySelector('.learn-card-main .route-entry'),detail=route.querySelector('.route-card-details');
+ check(entry&&detail,'one experiment entry with separate practice');
+ check([...route.querySelectorAll('a')].filter(a=>!a.closest('details')).length===1,'no competing learning-card links');
+ detail.querySelector('summary').click();check(detail.open,'practice can be expanded');
+
  check(route.querySelector('img')?.naturalWidth>0,'schematic preview loads');
  check(route.querySelectorAll('ol>li').length===3&&route.querySelector('.learn-check'),'route has practical steps and visible conclusion');
  check(route.querySelector('a[href^="exercises.html#"]')&&route.querySelector('a[href^="exercise-solutions.html#"]'),'exercise and worked checkpoint are linked');
+ detail.querySelector('summary').click();check(!detail.open,'practice can be collapsed');
 }
 check(document.querySelector('main a[href="../examples/mobius-lab.html"]')&&document.querySelector('main a[href="../examples/riemann-torus.html"]'),'advanced questions connect Mobius and torus');
 check(document.querySelector('main').textContent.includes(L('reloading the page clears it','se borra al recargar la página')),'temporary A storage is explained');
@@ -223,6 +257,11 @@ check(!document.querySelector('img[src="x"]')&&visible().length===0,'search quer
 clear.click();check(visible().length===18&&!new URL(location.href).searchParams.has('topic'),'show all resets filters');
 `,
 'sources-doc':`
+check(document.querySelectorAll('.evidence-card').length===3,'numerical physical and research evidence distinguished');
+check(document.querySelector('a[href="sensor-pilot.html"]'),'source scope links the sensor pilot');
+check(document.querySelector('a[href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.lsqr.html"]'),'Python solver attribution');
+check(document.querySelector('main').textContent.includes('LSQR')&&document.querySelector('main').textContent.includes('PCG'),'cross-language implementations identified');
+
 check(document.querySelector('a[href="https://doi.org/10.18273/revint.v34n1-2016002"]'),'Peirce antecedent');
 check(document.querySelector('.scope-table tbody').rows.length===8,'all eight model families covered');
 check(document.querySelectorAll('.source-group').length===6,'references grouped by scientific subject');
@@ -300,7 +339,7 @@ const sliderRow=document.querySelector('.point-controls'),rowButton=sliderRow.qu
 check(Math.abs((rowButton.top+rowButton.bottom-rowSlider.top-rowSlider.bottom)/2)<1,'pause and slider share one row');
 check(document.querySelector('.brand-logo').naturalWidth>0,'brand mark loaded');
 check(document.querySelector('link[rel="icon"]').href.endsWith('pyconformal-mark.svg'),'site favicon');
-check(document.querySelector('header a[href="#about"]'),'About navigation');
+check(document.querySelector('footer .footer-local-links a[href="#about"]'),'About navigation');
 check(document.querySelectorAll('#about .about-steps li').length===3,'About explains how to use the lab');
 check(document.querySelector('.actions .primary').getAttribute('href')==='examples/index.html','main action explores all experiments');
 for(const link of document.querySelectorAll('header nav:not(.language-picker) a'))check(link.getBoundingClientRect().height>=44,'comfortable navigation targets');
@@ -321,7 +360,7 @@ check(note.scrollWidth<=note.clientWidth+1,'one-line explanation fits without cl
 check(getComputedStyle(document.querySelector('.grid-key')).borderTopWidth==='0px','legend has no competing frame');check(parseFloat(getComputedStyle(document.getElementById('experiment-caption')).fontSize)>parseFloat(getComputedStyle(document.querySelector('.grid-key')).fontSize),'explanation has typographic priority');
 check(document.querySelectorAll('.timeline li').length===3,'historical sequence');
 check(document.querySelector('a[href="https://doi.org/10.2307/2369491"]'),'Peirce primary source');
-check(document.querySelectorAll('header nav a[href="#cite"]').length===1,'exactly one citation navigation link');
+check(document.querySelectorAll('footer .footer-local-links a[href="#cite"]').length===1,'exactly one citation navigation link');
 check(document.querySelectorAll('.history-portraits img').length===3,'three historical portraits');
 check(parseFloat(getComputedStyle(document.querySelector('.view p')).fontSize)>=14,'readable view captions');
 check(document.querySelector('.point-key').textContent.includes('P′'),'point image legend');
